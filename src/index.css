@@ -1,0 +1,752 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Darbareh Pro (FaNum) @font-face rules are injected in app/layout.tsx with basePath support ── */
+
+/* ── Registered Custom Property for ReactBits BorderGlow ────────────────────── */
+@property --glow-angle {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 110deg;
+}
+
+/* ── Noura Authentic Design Tokens (Cream · Amber · Deep Teal — No Brown) ───── */
+:root {
+  color-scheme: light;
+
+  --page-rgb: 255 244 233;       /* Warm Cream #FFF4E9 */
+  --surface-page: #FFF4E9;
+  --surface-card: rgba(255, 255, 255, 0.84);
+  --surface-card-solid: #FFFFFF;
+  --surface-inset: rgba(13, 66, 77, 0.055);
+  --surface-accent: rgba(255, 143, 0, 0.09);
+  --surface-accent-strong: rgba(255, 143, 0, 0.16);
+  --surface-teal: rgba(13, 66, 77, 0.075);
+
+  --ink1-rgb: 28 31 33;          /* #1C1F21 */
+  --ink2-rgb: 43 49 52;          /* #2B3134 */
+  --ink3-rgb: 79 88 92;          /* #4F585C */
+  --ink4-rgb: 94 103 107;        /* #5E676B */
+  --ink5-rgb: 142 151 155;       /* #8E979B */
+
+  --accent-rgb: 255 143 0;       /* #FF8F00 */
+  --logo-orange: #FE8B03;
+  --teal-rgb: 13 66 77;          /* #0D424D */
+  --teal-deep-rgb: 10 51 60;     /* #0A333C */
+
+  --macro-protein-rgb: 197 30 58; /* #C51E3A Pomegranate */
+  --macro-carb-rgb: 255 215 0;    /* #FFD700 Saffron */
+  --macro-carb-ink: #7A6100;
+  --macro-fat-rgb: 27 127 168;    /* #1B7FA8 Firoozeh */
+
+  --exercise-rgb: 94 124 76;      /* #5E7C4C Sage */
+  --sleep-rgb: 91 91 214;         /* #5B5BD6 Indigo */
+  --cycle-rgb: 214 69 122;        /* #D6457A Rose */
+
+  --hairline: rgba(13, 66, 77, 0.12);
+  --hairline-strong: rgba(13, 66, 77, 0.24);
+  --glass-fill: rgba(255, 255, 255, 0.80);
+  --glass-edge: rgba(13, 66, 77, 0.10);
+  --glass-hi: rgba(255, 255, 255, 0.94);
+  --glass-shadow: 0 24px 52px -24px rgba(13, 66, 77, 0.22), 0 1px 3px rgba(13, 66, 77, 0.06);
+  --shadow-card: 0 10px 30px -16px rgba(13, 66, 77, 0.18), 0 1px 2px rgba(13, 66, 77, 0.05);
+  --shadow-soft: 0 26px 60px -26px rgba(13, 66, 77, 0.24);
+  --shadow-accent: 0 14px 30px -10px rgba(255, 143, 0, 0.44);
+  --hero-gradient:
+    radial-gradient(62% 58% at 14% 10%, rgba(255, 198, 128, 0.42) 0%, transparent 64%),
+    radial-gradient(58% 60% at 88% 18%, rgba(196, 223, 227, 0.70) 0%, transparent 66%),
+    linear-gradient(180deg, #FFFAF6 0%, #FFF4E9 100%);
+  --grainient-bg:
+    radial-gradient(68% 68% at 18% 22%, rgba(255, 211, 156, 0.48) 0%, transparent 66%),
+    radial-gradient(64% 64% at 84% 76%, rgba(213, 229, 231, 0.65) 0%, transparent 66%),
+    linear-gradient(135deg, #FFFAF6 0%, #FFF4E9 52%, #FFEBD6 100%);
+  --shiny-base: #0D424D;
+  --shiny-highlight: #FF8F00;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --page-rgb: 29 26 24;          /* Warm Obsidian Charcoal #1D1A18 */
+  --surface-page: #1D1A18;
+  --surface-card: rgba(38, 41, 43, 0.80);
+  --surface-card-solid: #26292B;
+  --surface-inset: rgba(255, 255, 255, 0.06);
+  --surface-accent: rgba(255, 143, 0, 0.12);
+  --surface-accent-strong: rgba(255, 143, 0, 0.20);
+  --surface-teal: rgba(127, 179, 189, 0.12);
+
+  --ink1-rgb: 246 239 233;       /* #F6EFE9 */
+  --ink2-rgb: 228 218 210;       /* #E4DAD2 */
+  --ink3-rgb: 176 164 155;       /* #B0A49B */
+  --ink4-rgb: 161 149 140;       /* #A1958C */
+  --ink5-rgb: 74 66 61;
+
+  --accent-rgb: 255 143 0;       /* #FF8F00 */
+  --teal-rgb: 127 179 189;       /* #7FB3BD */
+  --teal-deep-rgb: 63 140 153;   /* #3F8C99 */
+
+  --macro-protein-rgb: 232 83 107;
+  --macro-carb-rgb: 255 215 0;
+  --macro-carb-ink: #FFE066;
+  --macro-fat-rgb: 79 163 199;
+
+  --exercise-rgb: 143 173 118;
+  --sleep-rgb: 140 140 245;
+  --cycle-rgb: 238 122 163;
+
+  --hairline: rgba(249, 232, 212, 0.11);
+  --hairline-strong: rgba(249, 232, 212, 0.22);
+  --glass-fill: rgba(36, 40, 42, 0.76);
+  --glass-edge: rgba(249, 232, 212, 0.14);
+  --glass-hi: rgba(255, 245, 232, 0.16);
+  --glass-shadow: 0 28px 64px -22px rgba(0, 0, 0, 0.80);
+  --shadow-card: 0 14px 36px -14px rgba(0, 0, 0, 0.68);
+  --shadow-soft: 0 26px 60px -24px rgba(0, 0, 0, 0.85);
+  --shadow-accent: 0 12px 30px -10px rgba(255, 143, 0, 0.36);
+  --hero-gradient:
+    radial-gradient(62% 58% at 14% 12%, rgba(255, 143, 0, 0.14) 0%, transparent 62%),
+    radial-gradient(60% 60% at 88% 18%, rgba(43, 74, 80, 0.58) 0%, transparent 66%),
+    linear-gradient(180deg, #212426 0%, #1D1A18 100%);
+  --grainient-bg:
+    radial-gradient(68% 68% at 18% 22%, rgba(255, 143, 0, 0.12) 0%, transparent 66%),
+    radial-gradient(64% 64% at 84% 76%, rgba(43, 74, 80, 0.52) 0%, transparent 66%),
+    linear-gradient(135deg, #222628 0%, #1D1A18 55%, #1B272A 100%);
+  --shiny-base: #7FB3BD;
+  --shiny-highlight: #FFE066;
+}
+
+/* ── Lo-Fi Blueprint Wireframe Mode ─────────────────────────────────────────── */
+:root[data-fidelity="blueprint"] {
+  --page-rgb: 244 246 248;
+  --surface-page: #F4F6F8;
+  --surface-card: #FFFFFF;
+  --surface-card-solid: #FFFFFF;
+  --surface-inset: #E8EDF2;
+  --surface-accent: #E2E8F0;
+  --surface-accent-strong: #CBD5E1;
+  --surface-teal: #E2E8F0;
+  --ink1-rgb: 15 23 42;
+  --ink2-rgb: 30 41 59;
+  --ink3-rgb: 71 85 105;
+  --ink4-rgb: 100 116 139;
+  --accent-rgb: 51 65 85;
+  --teal-rgb: 30 41 59;
+  --teal-deep-rgb: 15 23 42;
+  --macro-protein-rgb: 71 85 105;
+  --macro-carb-rgb: 100 116 139;
+  --macro-carb-ink: #334155;
+  --macro-fat-rgb: 51 65 85;
+  --exercise-rgb: 71 85 105;
+  --sleep-rgb: 51 65 85;
+  --cycle-rgb: 71 85 105;
+  --hairline: rgba(15, 23, 42, 0.24);
+  --hairline-strong: rgba(15, 23, 42, 0.45);
+  --glass-fill: #FFFFFF;
+  --glass-edge: rgba(15, 23, 42, 0.28);
+  --glass-hi: transparent;
+  --glass-shadow: none;
+  --shadow-card: none;
+  --shadow-soft: none;
+  --shadow-accent: none;
+  --hero-gradient: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+  --grainient-bg: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+}
+
+:root[data-fidelity="blueprint"] .noura-site img {
+  filter: grayscale(100%) contrast(0.95);
+  opacity: 0.72;
+}
+
+:root[data-fidelity="blueprint"] .noura-card,
+:root[data-fidelity="blueprint"] .noura-solid-card {
+  border-style: dashed !important;
+  backdrop-filter: none !important;
+}
+
+:root[data-fidelity="blueprint"] .noura-site {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ── Base Styles ────────────────────────────────────────────────────────────── */
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  background: var(--surface-page);
+  color: rgb(var(--ink1-rgb));
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+.noura-site {
+  font-family: "Darbareh", "Vazirmatn", Tahoma, system-ui, sans-serif;
+  background: var(--surface-page);
+  color: rgb(var(--ink1-rgb));
+  min-height: 100dvh;
+}
+
+/* Protect Arabic/Persian cursive ligatures — never tighten letter-spacing */
+.noura-site h1,
+.noura-site h2,
+.noura-site h3,
+.noura-site h4,
+.noura-site p,
+.noura-site span,
+.noura-site button {
+  letter-spacing: 0;
+}
+
+.noura-hero-bg {
+  background: var(--hero-gradient);
+}
+
+.noura-card {
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--shadow-card), inset 0 1px 0 0 var(--glass-hi);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+}
+
+.noura-solid-card {
+  background: var(--surface-card-solid);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-card);
+}
+
+.noura-btn-primary {
+  background: rgb(var(--accent-rgb));
+  color: #FFF7EE;
+  box-shadow: var(--shadow-accent);
+  transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 180ms ease, box-shadow 180ms ease;
+}
+.noura-btn-primary:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+}
+.noura-btn-primary:active {
+  transform: translateY(0px) scale(0.985);
+}
+
+.noura-btn-teal {
+  background: rgb(var(--teal-rgb));
+  color: #FFF7EE;
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+:root[data-theme="dark"] .noura-btn-teal {
+  color: #161819;
+}
+.noura-btn-teal:hover {
+  opacity: 0.94;
+  transform: translateY(-1px);
+}
+
+.noura-btn-ghost {
+  background: var(--surface-card);
+  border: 1px solid var(--hairline-strong);
+  color: rgb(var(--ink1-rgb));
+  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+.noura-btn-ghost:hover {
+  border-color: rgb(var(--teal-rgb));
+  transform: translateY(-1px);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+  border-radius: 999px;
+}
+
+/* ── ReactBits Motion Primitives ────────────────────────────────────────────── */
+@keyframes rbGlowSweep {
+  from { --glow-angle: 110deg; }
+  to { --glow-angle: 470deg; }
+}
+.rb-border-glow {
+  --glow-angle: 110deg;
+  animation: rbGlowSweep 5.2s linear infinite;
+}
+.rb-glow-ring {
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  z-index: 0;
+  background: conic-gradient(
+    from var(--glow-angle) at 50% 50%,
+    transparent 0deg,
+    rgba(255, 143, 0, 0.85) 55deg,
+    rgba(127, 179, 189, 0.8) 125deg,
+    transparent 190deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+@keyframes rbCaretBlink {
+  0%, 48% { opacity: 1; }
+  52%, 100% { opacity: 0; }
+}
+.rb-caret {
+  animation: rbCaretBlink 0.9s ease-in-out infinite;
+}
+
+@keyframes rbShinySweep {
+  0% { background-position: 140% 50%; }
+  100% { background-position: -40% 50%; }
+}
+.rb-shiny-text {
+  background-image: linear-gradient(
+    110deg,
+    var(--shiny-base) 32%,
+    var(--shiny-highlight) 50%,
+    var(--shiny-base) 68%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rbShinySweep 4.2s linear infinite;
+}
+
+/* GlareHover diagonal reflection sweep */
+.rb-glare-sweep {
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    var(--rb-glare-color, rgba(255, 244, 233, 0.22)) 50%,
+    transparent 62%
+  );
+  transform: translateX(120%);
+  transition: transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+}
+.rb-glare-host:hover .rb-glare-sweep {
+  transform: translateX(-120%);
+}
+
+/* ClickSpark micro-rays */
+@keyframes rbSparkOut {
+  0% { opacity: 1; transform: rotate(var(--spark-rot, 0deg)) translateY(0px) scaleY(1); }
+  100% { opacity: 0; transform: rotate(var(--spark-rot, 0deg)) translateY(-22px) scaleY(0.35); }
+}
+.rb-spark-ray {
+  transform-origin: center bottom;
+  animation: rbSparkOut 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Grainient silk background drift */
+@keyframes rbGrainientShift {
+  0%, 100% { transform: scale(1) translate3d(0, 0, 0); }
+  50% { transform: scale(1.06) translate3d(-1.5%, 1.2%, 0); }
+}
+.rb-grainient-mesh {
+  background: var(--grainient-bg);
+  animation: rbGrainientShift 14s ease-in-out infinite;
+}
+
+/* Staggered list item reveal (AnimatedList) */
+@keyframes rbListFadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rb-list-item {
+  animation: rbListFadeUp 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Purposeful ambient cues */
+@keyframes scanBeam {
+  0%, 100% { transform: translateY(0%); opacity: 0.25; }
+  50% { transform: translateY(100%); opacity: 0.95; }
+}
+.animate-scan-beam {
+  animation: scanBeam 2.6s ease-in-out infinite;
+}
+
+@keyframes voiceBar {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+.animate-voice-bar {
+  animation: voiceBar 1s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.9); }
+  50% { opacity: 0.95; transform: scale(1.15); }
+}
+.animate-twinkle {
+  animation: twinkle 3.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-border-glow,
+  .rb-caret,
+  .rb-shiny-text,
+  .rb-grainient-mesh,
+  .rb-list-item,
+  .rb-spark-ray,
+  .noura-preloader-spin,
+  .noura-light-breathe,
+  .noura-pillar-float,
+  .noura-cloche-pulse,
+  .noura-cloche-lid-open,
+  .noura-roast-chicken-reveal,
+  .noura-roast-steam,
+  .noura-phrase-drift-1,
+  .noura-phrase-drift-2,
+  .noura-phrase-drift-3,
+  .noura-diary-flip-next,
+  .noura-diary-flip-prev,
+  .noura-diary-sheet-next,
+  .noura-diary-sheet-prev,
+  .animate-scan-beam,
+  .animate-voice-bar,
+  .animate-twinkle {
+    animation: none !important;
+  }
+  .noura-cloche-lid-open {
+    transform: translate3d(0, -18px, 0) rotate(-10deg) !important;
+  }
+  .noura-roast-chicken-reveal {
+    opacity: 1 !important;
+    transform: scale(1) !important;
+  }
+  .rb-glare-sweep {
+    display: none;
+  }
+}
+
+/* ── Subtle Camera Cloche Scan Pulse & Lid-Open Roasted Chicken Reveal ──────── */
+@keyframes nouraClochePulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(0.985);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.015);
+  }
+}
+.noura-cloche-pulse {
+  animation: nouraClochePulse 3.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes nouraClocheLidOpen {
+  0%, 18% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  34%, 72% {
+    transform: translate3d(4px, -30px, 0) rotate(-14deg);
+  }
+  88%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+.noura-cloche-lid-open {
+  transform-origin: 78px 78px;
+  animation: nouraClocheLidOpen 5.6s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+  will-change: transform;
+}
+
+@keyframes nouraRoastChickenReveal {
+  0%, 20% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.92);
+  }
+  36%, 70% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  84%, 100% {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(0.94);
+  }
+}
+.noura-roast-chicken-reveal {
+  transform-origin: 70px 84px;
+  animation: nouraRoastChickenReveal 5.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes nouraRoastSteam {
+  0%, 28% {
+    opacity: 0;
+    transform: translate3d(0, 5px, 0);
+  }
+  48% {
+    opacity: 0.75;
+    transform: translate3d(0, -3px, 0);
+  }
+  68% {
+    opacity: 0.4;
+    transform: translate3d(0, -9px, 0);
+  }
+  80%, 100% {
+    opacity: 0;
+    transform: translate3d(0, -12px, 0);
+  }
+}
+.noura-roast-steam {
+  animation: nouraRoastSteam 5.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* ── Standalone Phrase Organic Float + Micro-Drift (3 Distinct Timings) ────── */
+@keyframes nouraPhraseDrift1 {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  25% { transform: translate3d(-0.9px, -2.5px, 0) rotate(-0.35deg); }
+  55% { transform: translate3d(0.8px, -1.2px, 0) rotate(0.3deg); }
+  80% { transform: translate3d(-0.5px, 1.4px, 0) rotate(-0.2deg); }
+}
+.noura-phrase-drift-1 {
+  animation: nouraPhraseDrift1 4.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes nouraPhraseDrift2 {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  30% { transform: translate3d(1px, -2.2px, 0) rotate(0.35deg); }
+  60% { transform: translate3d(-0.9px, 1.5px, 0) rotate(-0.3deg); }
+  85% { transform: translate3d(0.6px, -1px, 0) rotate(0.2deg); }
+}
+.noura-phrase-drift-2 {
+  animation: nouraPhraseDrift2 5.1s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes nouraPhraseDrift3 {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  22% { transform: translate3d(-0.7px, 1.6px, 0) rotate(0.25deg); }
+  52% { transform: translate3d(0.9px, -2.6px, 0) rotate(-0.35deg); }
+  78% { transform: translate3d(-0.6px, -0.8px, 0) rotate(0.2deg); }
+}
+.noura-phrase-drift-3 {
+  animation: nouraPhraseDrift3 5.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* ── 3D Realistic Food Diary Page-Turn (RTL-Aware Layered Flip) ────────────── */
+@keyframes nouraDiaryFlipNext {
+  0% {
+    opacity: 0.72;
+    transform: perspective(1600px) rotateY(8deg) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1600px) rotateY(0deg) scale(1);
+  }
+}
+.noura-diary-flip-next {
+  transform-origin: right center;
+  animation: nouraDiaryFlipNext 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes nouraDiaryFlipPrev {
+  0% {
+    opacity: 0.72;
+    transform: perspective(1600px) rotateY(-8deg) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1600px) rotateY(0deg) scale(1);
+  }
+}
+.noura-diary-flip-prev {
+  transform-origin: left center;
+  animation: nouraDiaryFlipPrev 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes nouraDiarySheetNext {
+  0% {
+    opacity: 0.92;
+    transform: perspective(1600px) rotateY(0deg);
+  }
+  50% {
+    opacity: 0.7;
+    transform: perspective(1600px) rotateY(-82deg);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(1600px) rotateY(-135deg);
+  }
+}
+.noura-diary-sheet-next {
+  transform-origin: right center;
+  backface-visibility: hidden;
+  animation: nouraDiarySheetNext 460ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+@keyframes nouraDiarySheetPrev {
+  0% {
+    opacity: 0.92;
+    transform: perspective(1600px) rotateY(0deg);
+  }
+  50% {
+    opacity: 0.7;
+    transform: perspective(1600px) rotateY(82deg);
+  }
+  100% {
+    opacity: 0;
+    transform: perspective(1600px) rotateY(135deg);
+  }
+}
+.noura-diary-sheet-prev {
+  transform-origin: left center;
+  backface-visibility: hidden;
+  animation: nouraDiarySheetPrev 460ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+/* ── Noura Preloader: Ambient Light Breathing & Minimal Circular Spinner ────── */
+@keyframes nouraPreloaderSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+.noura-preloader-spin {
+  animation: nouraPreloaderSpin 950ms linear infinite;
+}
+
+@keyframes nouraLightBreathe {
+  0%, 100% { opacity: 0.72; transform: scale(1); }
+  50% { opacity: 0.96; transform: scale(1.06); }
+}
+.noura-light-breathe {
+  animation: nouraLightBreathe 6.5s ease-in-out infinite;
+}
+
+/* ── Custom Desktop Eye Cursor (never hides native cursor in text inputs) ──── */
+@media (pointer: fine) {
+  html.noura-eye-cursor-active,
+  html.noura-eye-cursor-active a,
+  html.noura-eye-cursor-active button,
+  html.noura-eye-cursor-active [role="button"] {
+    cursor: none !important;
+  }
+  html.noura-eye-cursor-active input,
+  html.noura-eye-cursor-active textarea,
+  html.noura-eye-cursor-active select {
+    cursor: text !important;
+  }
+}
+
+/* ── Discovery Floating Orange Food Line-Art Trajectories ────────────────── */
+@keyframes nouraFloatDriftA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-3deg) scale(1);
+  }
+  33% {
+    transform: translate3d(10px, -16px, 0) rotate(5deg) scale(1.03);
+  }
+  66% {
+    transform: translate3d(-8px, -7px, 0) rotate(-6deg) scale(0.97);
+  }
+}
+.noura-float-drift-a {
+  animation: nouraFloatDriftA 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes nouraFloatDriftB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(4deg) scale(1);
+  }
+  38% {
+    transform: translate3d(-12px, 14px, 0) rotate(-5deg) scale(1.04);
+  }
+  72% {
+    transform: translate3d(9px, -10px, 0) rotate(6deg) scale(0.98);
+  }
+}
+.noura-float-drift-b {
+  animation: nouraFloatDriftB 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes nouraFloatDriftC {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.98);
+  }
+  50% {
+    transform: translate3d(14px, 12px, 0) rotate(9deg) scale(1.04);
+  }
+}
+.noura-float-drift-c {
+  animation: nouraFloatDriftC 25s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* ── Sleep Tracker: Animated Falling-Asleep Eye & Staggered Day Labels ───── */
+@keyframes nouraSleepOpenEye {
+  0%, 24% { opacity: 1; transform: scaleY(1); }
+  29% { opacity: 1; transform: scaleY(0.12); }
+  34%, 44% { opacity: 1; transform: scaleY(1); }
+  54%, 88% { opacity: 0; transform: scaleY(0.08); }
+  95%, 100% { opacity: 1; transform: scaleY(1); }
+}
+.noura-sleep-eye-open {
+  transform-origin: 50% 50%;
+  animation: nouraSleepOpenEye 7.2s ease-in-out infinite;
+}
+
+@keyframes nouraSleepClosedLid {
+  0%, 46% { opacity: 0; transform: translateY(-2px); }
+  54%, 86% { opacity: 1; transform: translateY(0); }
+  94%, 100% { opacity: 0; transform: translateY(-2px); }
+}
+.noura-sleep-eye-closed {
+  animation: nouraSleepClosedLid 7.2s ease-in-out infinite;
+}
+
+@keyframes nouraSleepDayFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3.5px); }
+}
+.noura-sleep-day-float {
+  animation: nouraSleepDayFloat 3.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* ── Menstrual Cycle Tracker: Subtle Orbital Pulse ───────────────────────── */
+@keyframes nouraCycleOrbit {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(6deg) scale(1.03); }
+}
+.noura-cycle-orbit {
+  animation: nouraCycleOrbit 9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .noura-float-drift-a,
+  .noura-float-drift-b,
+  .noura-float-drift-c,
+  .noura-sleep-eye-open,
+  .noura-sleep-eye-closed,
+  .noura-sleep-day-float,
+  .noura-cycle-orbit {
+    animation: none !important;
+    transform: none !important;
+  }
+}
