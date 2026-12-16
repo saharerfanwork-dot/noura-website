@@ -1,4 +1,5 @@
 "use client";
+import { assetPath } from "../lib/assetPath";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -226,7 +227,7 @@ export const StudioShell: React.FC = () => {
         {/* Studio Brand */}
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FFF4E9] p-1.5 shadow-sm">
-            <img src="/brand/logo.svg" alt="Noura" className="h-full w-full object-contain" />
+            <img src={assetPath("/brand/logo.svg")} alt="Noura" className="h-full w-full object-contain" />
           </div>
           <div className="leading-tight">
             <div className="flex items-center gap-2">
@@ -300,7 +301,7 @@ export const StudioShell: React.FC = () => {
           </button>
 
           <a
-            href="/site"
+            href={assetPath("/site")}
             target="_blank"
             rel="noreferrer"
             title="Open live website directly in full browser tab"
@@ -380,7 +381,7 @@ export const StudioShell: React.FC = () => {
             >
               <iframe
                 ref={iframeRef}
-                src="/site"
+                src={assetPath("/site")}
                 title="Noura Interactive Website Preview"
                 style={{ width: viewport.width, height: viewport.height }}
                 className="block border-0 bg-[#FFF4E9]"

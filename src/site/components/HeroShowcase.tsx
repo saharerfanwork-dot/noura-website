@@ -1,4 +1,5 @@
 "use client";
+import { assetPath } from "../../lib/assetPath";
 
 import React, { useEffect, useState } from "react";
 import {
@@ -182,7 +183,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
           style={{ borderColor: "var(--hairline)" }}
         >
           <span className="flex items-center gap-1.5 text-ink-1">
-            <img src="/brand/logo.svg" alt="نورا" className="h-3.5 w-4 object-contain" />
+            <img src={assetPath("/brand/logo.svg")} alt="نورا" className="h-3.5 w-4 object-contain" />
             <span>نورا</span>
           </span>
           <span className="h-1.5 w-12 rounded-full bg-ink-1/15" aria-hidden="true" />

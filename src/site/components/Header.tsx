@@ -1,4 +1,5 @@
 "use client";
+import { assetPath } from "../../lib/assetPath";
 
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -153,7 +154,7 @@ export const Header: React.FC<HeaderProps> = ({
                 boxShadow: "var(--shadow-card)",
               }}
             >
-              <img src="/brand/logo.svg" alt="نشان نورا" className="h-5 w-6 object-contain" />
+              <img src={assetPath("/brand/logo.svg")} alt="نشان نورا" className="h-5 w-6 object-contain" />
             </span>
             <div className="flex flex-col leading-none">
               <span className="text-lg font-black tracking-tight text-ink-1">نورا</span>
@@ -346,7 +347,7 @@ export const Header: React.FC<HeaderProps> = ({
                     className="flex h-9 w-9 items-center justify-center rounded-xl border"
                     style={{ background: "var(--surface-card-solid)", borderColor: "var(--hairline)" }}
                   >
-                    <img src="/brand/logo.svg" alt="نورا" className="h-5 w-6" />
+                    <img src={assetPath("/brand/logo.svg")} alt="نورا" className="h-5 w-6" />
                   </span>
                   <div>
                     <div className="text-base font-black text-ink-1">نورا</div>

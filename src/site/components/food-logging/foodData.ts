@@ -1,3 +1,4 @@
+import { assetPath } from "../../../lib/assetPath";
 export type MealSlot = "breakfast" | "lunch" | "snack" | "dinner";
 
 export interface FoodUnitOption {
@@ -66,7 +67,7 @@ export const FOOD_CATALOG: FoodCatalogItem[] = [
     supportsManualGrams: true,
     sourceLabel: "جدول غذاهای ایرانی نورا",
     citationFa: "راهنمای غذایی آمریکا (USDA)",
-    image: "/meals/lunch.png",
+    image: assetPath("/meals/lunch.png"),
   },
   {
     id: "ghormeh_sabzi",
@@ -81,7 +82,7 @@ export const FOOD_CATALOG: FoodCatalogItem[] = [
     supportsManualGrams: true,
     sourceLabel: "جدول غذاهای ایرانی نورا",
     citationFa: "راهنمای غذایی آمریکا (USDA)",
-    image: "/food-art/food-046.png",
+    image: assetPath("/food-art/food-046.png"),
   },
   {
     id: "sangak_bread",
@@ -95,7 +96,7 @@ export const FOOD_CATALOG: FoodCatalogItem[] = [
     supportsManualGrams: true,
     sourceLabel: "جدول مواد غذایی پایه نورا",
     citationFa: "سازمان جهانی بهداشت (WHO)",
-    image: "/meals/breakfast.png",
+    image: assetPath("/meals/breakfast.png"),
   },
   {
     id: "boiled_egg",
@@ -106,7 +107,7 @@ export const FOOD_CATALOG: FoodCatalogItem[] = [
     supportsManualGrams: true,
     sourceLabel: "جدول مواد غذایی پایه نورا",
     citationFa: "داده‌های مرجع USDA",
-    image: "/meals/breakfast.png",
+    image: assetPath("/meals/breakfast.png"),
   },
   {
     id: "kabab_koobideh",
@@ -120,7 +121,7 @@ export const FOOD_CATALOG: FoodCatalogItem[] = [
     supportsManualGrams: true,
     sourceLabel: "جدول بومی نورا + USDA",
     citationFa: "بشقاب غذای سالم هاروارد",
-    image: "/meals/lunch.png",
+    image: assetPath("/meals/lunch.png"),
   },
   {
     id: "kashk_bademjan",
@@ -134,7 +135,7 @@ export const FOOD_CATALOG: FoodCatalogItem[] = [
     supportsManualGrams: true,
     sourceLabel: "جدول غذاهای ایرانی نورا",
     citationFa: "سازمان جهانی بهداشت (WHO)",
-    image: "/meals/dinner.png",
+    image: assetPath("/meals/dinner.png"),
   },
   {
     id: "ash_reshteh",
@@ -148,7 +149,7 @@ export const FOOD_CATALOG: FoodCatalogItem[] = [
     supportsManualGrams: true,
     sourceLabel: "جدول غذاهای ایرانی نورا",
     citationFa: "سازمان جهانی بهداشت (WHO)",
-    image: "/meals/dinner.png",
+    image: assetPath("/meals/dinner.png"),
   },
   {
     id: "yogurt_regular",
@@ -162,7 +163,7 @@ export const FOOD_CATALOG: FoodCatalogItem[] = [
     supportsManualGrams: true,
     sourceLabel: "جدول مواد غذایی پایه نورا",
     citationFa: "داده‌های مرجع USDA",
-    image: "/meals/snack.png",
+    image: assetPath("/meals/snack.png"),
   },
   {
     id: "low_fat_milk",
@@ -173,7 +174,7 @@ export const FOOD_CATALOG: FoodCatalogItem[] = [
     supportsManualGrams: true,
     sourceLabel: "جدول مواد غذایی پایه نورا",
     citationFa: "سازمان جهانی بهداشت (WHO)",
-    image: "/meals/snack.png",
+    image: assetPath("/meals/snack.png"),
   },
   {
     id: "dates_mazafati",
@@ -184,7 +185,7 @@ export const FOOD_CATALOG: FoodCatalogItem[] = [
     supportsManualGrams: true,
     sourceLabel: "جدول مواد غذایی پایه نورا",
     citationFa: "سازمان جهانی بهداشت (WHO)",
-    image: "/meals/snack.png",
+    image: assetPath("/meals/snack.png"),
   },
   {
     id: "salad_shirazi",
@@ -198,7 +199,7 @@ export const FOOD_CATALOG: FoodCatalogItem[] = [
     supportsManualGrams: true,
     sourceLabel: "جدول مواد غذایی پایه نورا",
     citationFa: "بشقاب غذای سالم هاروارد",
-    image: "/meals/snack.png",
+    image: assetPath("/meals/snack.png"),
   },
   {
     id: "almonds_raw",
@@ -212,7 +213,7 @@ export const FOOD_CATALOG: FoodCatalogItem[] = [
     supportsManualGrams: true,
     sourceLabel: "جدول مواد غذایی پایه نورا",
     citationFa: "داده‌های مرجع USDA",
-    image: "/meals/snack.png",
+    image: assetPath("/meals/snack.png"),
   },
 ];
 

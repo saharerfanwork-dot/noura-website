@@ -1,3 +1,4 @@
+import { assetPath } from "../../../lib/assetPath";
 export type ExclusionId =
   | "poultry"
   | "seafood"
@@ -88,7 +89,7 @@ export const DISCOVERY_RECIPES: DiscoveryRecipe[] = [
       "اسفناج شسته‌شده را اضافه کنید و ۵ دقیقه با حرارت ملایم بپزید تا آب آن جمع شود.",
       "تخم‌مرغ‌ها را روی اسفناج بشکنید، درِ تابه را ببندید و ۴ دقیقه تا بستن سفیده بپزید.",
     ],
-    image: "/meals/breakfast.png",
+    image: assetPath("/meals/breakfast.png"),
   },
   {
     id: "chicken-mushroom-skillet",
@@ -110,7 +111,7 @@ export const DISCOVERY_RECIPES: DiscoveryRecipe[] = [
       "مرغ را روی حرارت متوسط ۶ تا ۸ دقیقه تفت دهید تا طلایی شود.",
       "قارچ و فلفل دلمه‌ای را اضافه کنید و ۵ دقیقه با حرارت بالا تفت دهید تا آب نیندازد.",
     ],
-    image: "/meals/lunch.png",
+    image: assetPath("/meals/lunch.png"),
   },
   {
     id: "tomato-egg-omelette",
@@ -131,7 +132,7 @@ export const DISCOVERY_RECIPES: DiscoveryRecipe[] = [
       "تخم‌مرغ‌ها را اضافه کرده و به آرامی مخلوط کنید تا پخته شود.",
       "در پایان سبزی‌های معطر تازه را روی املت بپاشید و گرم سرو کنید.",
     ],
-    image: "/meals/breakfast.png",
+    image: assetPath("/meals/breakfast.png"),
   },
   {
     id: "pan-seared-fish-lemon",
@@ -153,7 +154,7 @@ export const DISCOVERY_RECIPES: DiscoveryRecipe[] = [
       "در تابه گرم هر طرف ماهی را ۴ تا ۵ دقیقه بپزید تا پوست آن برشته شود.",
       "کنار سیب‌زمینی تنوری یا بخارپز سرو کنید.",
     ],
-    image: "/meals/lunch.png",
+    image: assetPath("/meals/lunch.png"),
   },
   {
     id: "mirza-ghasemi",
@@ -174,7 +175,7 @@ export const DISCOVERY_RECIPES: DiscoveryRecipe[] = [
       "سیر رنده‌شده را با زردچوبه کمی تفت دهید، سپس بادمجان و گوجه‌فرنگی خردشده را بیفزایید.",
       "پس از جا افتادن و جمع شدن آب گوجه، تخم‌مرغ را اضافه و مخلوط کنید.",
     ],
-    image: "/meals/dinner.png",
+    image: assetPath("/meals/dinner.png"),
   },
   {
     id: "zucchini-yogurt-borani",
@@ -195,7 +196,7 @@ export const DISCOVERY_RECIPES: DiscoveryRecipe[] = [
       "کدو و سیب‌زمینی مکعبی را همراه پیاز نگینی و مقدار کمی آب ۱۵ دقیقه بپزید.",
       "پس از خنک شدن نسبی، با ماست و سیر رنده‌شده سرو کنید.",
     ],
-    image: "/meals/dinner.png",
+    image: assetPath("/meals/dinner.png"),
   },
   {
     id: "adasi-lentil",
@@ -217,7 +218,7 @@ export const DISCOVERY_RECIPES: DiscoveryRecipe[] = [
       "عدس خیس‌خورده، سیب‌زمینی و هویج خردشده را با آب اضافه کنید و ۳۵ دقیقه بپزید تا لعاب بیندازد.",
       "هنگام سرو آب لیموترش تازه اضافه کنید.",
     ],
-    image: "/meals/dinner.png",
+    image: assetPath("/meals/dinner.png"),
   },
   {
     id: "karafs-stew-chicken",
@@ -240,7 +241,7 @@ export const DISCOVERY_RECIPES: DiscoveryRecipe[] = [
       "ساقه‌های کرفس و سبزی معطر (نعناع و جعفری) را اضافه و سبک تفت دهید، سپس با آب ۴۰ دقیقه بپزید.",
       "در ۱۰ دقیقه‌ی پایانی آب لیموترش تازه بیفزایید و همراه برنج سرو کنید.",
     ],
-    image: "/food-art/food-046.png",
+    image: assetPath("/food-art/food-046.png"),
   },
   {
     id: "ghormeh-sabzi-beans",
@@ -262,7 +263,7 @@ export const DISCOVERY_RECIPES: DiscoveryRecipe[] = [
       "لوبیای خیس‌خورده و آب را اضافه کرده و روی شعله‌ی ملایم بگذارید تا جا بیفتد.",
       "در نیم‌ساعت آخر چاشنی لیمو را اضافه کنید و همراه برنج سرو نمایید.",
     ],
-    image: "/food-art/food-046.png",
+    image: assetPath("/food-art/food-046.png"),
   },
   {
     id: "estamboli-rice-veggies",
@@ -284,7 +285,7 @@ export const DISCOVERY_RECIPES: DiscoveryRecipe[] = [
       "گوجه‌فرنگی رنده‌شده را اضافه کنید و ۵ دقیقه بجوشانید.",
       "برنج خیس‌خورده را بیفزایید و به روش کته ۲۵ تا ۳۰ دقیقه دم بگذارید.",
     ],
-    image: "/meals/lunch.png",
+    image: assetPath("/meals/lunch.png"),
   },
 ];
 

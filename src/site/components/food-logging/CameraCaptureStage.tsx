@@ -1,4 +1,5 @@
 "use client";
+import { assetPath } from "../../../lib/assetPath";
 
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -170,7 +171,7 @@ export const CameraCaptureStage: React.FC<CameraCaptureStageProps> = ({
       }
     }
     // Interactive viewfinder capture using the staged plated meal preview
-    setCapturedUrl("/meals/lunch.png");
+    setCapturedUrl(assetPath("/meals/lunch.png"));
     setIsUploadedImage(false);
     setStep("review");
   };

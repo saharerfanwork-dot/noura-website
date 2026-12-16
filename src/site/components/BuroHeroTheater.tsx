@@ -1,4 +1,5 @@
 "use client";
+import { assetPath } from "../../lib/assetPath";
 
 import React, { useEffect, useRef, useState } from "react";
 import { ChevronDown, Pause, Play } from "lucide-react";
@@ -475,10 +476,10 @@ export const BuroHeroTheater: React.FC<BuroHeroTheaterProps> = ({
           loop
           muted
           playsInline
-          poster="/video/login.jpg"
+          poster={assetPath("/video/login.jpg")}
           className="absolute inset-0 h-full w-full object-cover"
         >
-          <source src="/video/login.mp4" type="video/mp4" />
+          <source src={assetPath("/video/login.mp4")} type="video/mp4" />
         </video>
 
         {/* Atmospheric top blend from warm cream + subtle cinematic contrast scrim */}

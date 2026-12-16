@@ -1,4 +1,5 @@
 "use client";
+import { assetPath } from "../../lib/assetPath";
 
 import React, { useState } from "react";
 import { Check, Globe, QrCode, Shield, Smartphone, X } from "lucide-react";
@@ -39,7 +40,7 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({ open, onClose }) =
               className="flex h-11 w-11 items-center justify-center rounded-2xl border"
               style={{ background: "var(--surface-page)", borderColor: "var(--hairline)" }}
             >
-              <img src="/brand/logo.svg" alt="نورا" className="h-6 w-7" />
+              <img src={assetPath("/brand/logo.svg")} alt="نورا" className="h-6 w-7" />
             </span>
             <div>
               <h2 className="text-lg font-black text-ink-1">دریافت و شروع با نورا</h2>

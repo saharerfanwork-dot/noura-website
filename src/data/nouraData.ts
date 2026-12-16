@@ -1,3 +1,4 @@
+import { assetPath } from "../lib/assetPath";
 export interface PersianDishSample {
   id: string;
   nameFa: string;
@@ -40,7 +41,7 @@ export const PERSIAN_DISHES: PersianDishSample[] = [
     sourceLabel: "جدول غذاهای ایرانی نورا",
     voicePrompt: "یه کاسه قورمه‌سبزی خانگی با هشت قاشق برنج سفید",
     typedQuery: "قورمه‌سبزی با برنج",
-    image: "/food-art/food-046.png",
+    image: assetPath("/food-art/food-046.png"),
     tipFa: "لوبیا قرمز و سبزی خورشت بخش خوبی از فیبر و پروتئین گیاهی ناهار شما را تأمین کرده‌اند.",
     citationFa: "راهنمای غذایی آمریکا (USDA)",
   },
@@ -62,7 +63,7 @@ export const PERSIAN_DISHES: PersianDishSample[] = [
     sourceLabel: "جدول بومی نورا + تطبیق USDA",
     voicePrompt: "یک سیخ کباب کوبیده با هفت قاشق برنج و گوجه کبابی",
     typedQuery: "چلوکباب کوبیده",
-    image: "/meals/lunch.png",
+    image: assetPath("/meals/lunch.png"),
     tipFa: "افزودن یک کاسه سالاد شیرازی یا سبزی خوردن کنار این وعده، فیبر ناهار شما را به محدوده‌ی مطلوب نزدیک می‌کند.",
     citationFa: "بشقاب غذای سالم دانشگاه هاروارد",
   },
@@ -84,7 +85,7 @@ export const PERSIAN_DISHES: PersianDishSample[] = [
     sourceLabel: "جدول غذاهای ایرانی نورا",
     voicePrompt: "یه پیش‌دستی کشک بادمجان با یک و نیم کف دست سنگک",
     typedQuery: "کشک بادمجان و سنگک",
-    image: "/meals/dinner.png",
+    image: assetPath("/meals/dinner.png"),
     tipFa: "کشک منبع مناسب کلسیم و پروتئین است و نان سنگک سبوس‌دار فیبر شام شما را تقویت می‌کند.",
     citationFa: "سازمان جهانی بهداشت (WHO)",
   },
@@ -106,7 +107,7 @@ export const PERSIAN_DISHES: PersianDishSample[] = [
     sourceLabel: "جدول بومی نورا",
     voicePrompt: "دو کف دست نون سنگک با پنیر و دو تا گردو و چای",
     typedQuery: "سنگک پنیر گردو",
-    image: "/meals/breakfast.png",
+    image: assetPath("/meals/breakfast.png"),
     tipFa: "ترکیب غلات کامل سنگک و چربی غیراشباع گردو شروعی پایدار می‌سازد؛ یک تخم‌مرغ آب‌پز پروتئین صبحانه را کامل‌تر می‌کند.",
     citationFa: "سازمان جهانی بهداشت (WHO)",
   },
@@ -128,7 +129,7 @@ export const PERSIAN_DISHES: PersianDishSample[] = [
     sourceLabel: "داده‌های مرجع USDA",
     voicePrompt: "یه سیب و نصف پرتقال با ده تا بادام خام",
     typedQuery: "سیب و بادام",
-    image: "/meals/snack.png",
+    image: assetPath("/meals/snack.png"),
     tipFa: "میوه‌ی کامل همراه با مغزها بدون قند افزوده، احساس سیری طولانی‌تری ایجاد می‌کند.",
     citationFa: "سازمان جهانی بهداشت (WHO)",
   },

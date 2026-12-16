@@ -1,4 +1,5 @@
 "use client";
+import { assetPath } from "../../lib/assetPath";
 
 import React, { useEffect, useState } from "react";
 import { Download, Minus, Moon, Plus, Sun } from "lucide-react";
@@ -160,7 +161,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FFF4E9] p-1.5">
-                  <img src="/brand/logo.svg" alt="نورا" className="h-full w-full object-contain" />
+                  <img src={assetPath("/brand/logo.svg")} alt="نورا" className="h-full w-full object-contain" />
                 </span>
                 <div className="leading-tight">
                   <div className="text-sm font-black text-white">نورا</div>
@@ -265,7 +266,7 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({
             className="flex min-w-0 items-center gap-2.5 text-right focus:outline-none"
           >
             <img
-              src="/brand/logo.svg"
+              src={assetPath("/brand/logo.svg")}
               alt="نورا"
               className="h-4 w-5 shrink-0 object-contain"
             />

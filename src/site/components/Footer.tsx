@@ -1,3 +1,4 @@
+import { assetPath } from "../../lib/assetPath";
 import React from "react";
 import { PageId } from "../../types/wireframe";
 import { Dotted } from "./Dotted";
@@ -22,7 +23,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenDownload }) =>
           {/* Brand Column */}
           <div className="lg:col-span-4">
             <div className="flex items-center gap-2.5">
-              <img src="/brand/logo.svg" alt="نشان نورا" className="h-5 w-6 object-contain" />
+              <img src={assetPath("/brand/logo.svg")} alt="نشان نورا" className="h-5 w-6 object-contain" />
               <span className="text-lg font-black text-ink-1">نورا</span>
             </div>
             <p className="mt-3 max-w-xs text-xs leading-6 text-ink-3">

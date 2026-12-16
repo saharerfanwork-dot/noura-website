@@ -1,4 +1,5 @@
 "use client";
+import { assetPath } from "../../lib/assetPath";
 
 import React, { useState } from "react";
 import {
@@ -215,7 +216,7 @@ export const WalkthroughStage: React.FC = () => {
                     }}
                   >
                     <img
-                      src="/meals/lunch.png"
+                      src={assetPath("/meals/lunch.png")}
                       alt="چلوکباب کوبیده"
                       className="h-20 w-20 object-contain"
                     />
