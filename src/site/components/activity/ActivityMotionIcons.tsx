@@ -1,234 +1,249 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { ActivityMotionKind } from "./activityData";
 
-/**
- * Hero Athletic Animation:
- * Minimal running silhouette with alternating legs, gentle bob, turquoise motion trails,
- * and an animated circular progress ring tied to today's exercise goal (60 min reference).
- */
-export const ActivityHeroAnimation: React.FC<{
-  progressPct: number;
-}> = ({ progressPct }) => {
-  const r = 52;
-  const circ = 2 * Math.PI * r;
-  const clamped = Math.max(0, Math.min(100, progressPct));
-  const offset = circ * (1 - clamped / 100);
-
-  return (
-    <div
-      className="relative flex h-36 w-36 shrink-0 items-center justify-center sm:h-40 sm:w-40"
-      aria-hidden="true"
-    >
-      <svg viewBox="0 0 132 132" fill="none" className="h-full w-full">
-        {/* Outer Subtle Track */}
-        <circle
-          cx="66"
-          cy="66"
-          r={r}
-          stroke="#1B7FA8"
-          strokeOpacity="0.16"
-          strokeWidth="7"
-        />
-        {/* Animated Circular Progress Ring */}
-        <circle
-          cx="66"
-          cy="66"
-          r={r}
-          stroke="#1B7FA8"
-          strokeWidth="7"
-          strokeLinecap="round"
-          strokeDasharray={circ}
-          strokeDashoffset={offset}
-          transform="rotate(-90 66 66)"
-          className="transition-all duration-700 ease-out"
-        />
-        {/* Restrained Orange Accent Dot */}
-        <circle cx="66" cy="14" r="3.5" fill="#FE8B03" />
-
-        {/* Subtle Motion Trails Behind Runner */}
-        <g stroke="#1B7FA8" strokeLinecap="round">
-          <path
-            d="M32 54H44"
-            strokeWidth="2"
-            className="noura-run-trail"
-          />
-          <path
-            d="M27 65H42"
-            strokeWidth="2.2"
-            className="noura-run-trail"
-            style={{ animationDelay: "0.28s" }}
-          />
-          <path
-            d="M33 76H45"
-            strokeWidth="1.8"
-            className="noura-run-trail"
-            style={{ animationDelay: "0.52s" }}
-          />
-        </g>
-
-        {/* Minimal Athletic Running Silhouette */}
-        <g
-          className="noura-run-bob"
-          stroke="#0D424D"
-          strokeWidth="3.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          {/* Head */}
-          <circle cx="72" cy="43" r="5.5" fill="#1B7FA8" stroke="none" />
-          {/* Torso leaning forward */}
-          <path d="M70 51L64 68" stroke="#0D424D" />
-          {/* Front & Back Arms */}
-          <path d="M68 55L79 59L85 54" stroke="#1B7FA8" strokeWidth="2.8" />
-          <path d="M67 56L56 62L51 58" stroke="#0D424D" strokeWidth="2.6" />
-          {/* Alternating Legs */}
-          <path
-            d="M64 68L75 76L71 89"
-            stroke="#1B7FA8"
-            className="noura-run-leg-a"
-          />
-          <path
-            d="M64 68L54 78L47 84"
-            stroke="#0D424D"
-            className="noura-run-leg-b"
-          />
-        </g>
-      </svg>
-    </div>
-  );
-};
-
-/**
- * Sport-Specific Animated SVG Illustrations (No Emojis):
- * - running: animated running silhouette + motion trail
- * - cycling: rotating spoked wheels + frame + motion trail
- * - swimming: gliding swimmer over horizontal turquoise wave paths
- * - strength: controlled vertical barbell lift
- * - yoga: calm breathing stretching silhouette
- * - sports: dynamic athletic arc & ball trajectory
- */
-export const SportMotionIcon: React.FC<{
+export const HERO_SPORT_SEQUENCE: {
   kind: ActivityMotionKind;
-  className?: string;
-}> = ({ kind, className = "h-10 w-10" }) => {
+  labelFa: string;
+}[] = [
+  { kind: "running", labelFa: "دویدن" },
+  { kind: "jumping-jacks", labelFa: "حرکت پروانه" },
+  { kind: "stretching", labelFa: "حرکت کششی" },
+  { kind: "hiking", labelFa: "کوهنوردی" },
+  { kind: "cycling", labelFa: "دوچرخه‌سواری" },
+  { kind: "jump-rope", labelFa: "طناب زدن" },
+  { kind: "squat", labelFa: "اسکات قدرتی" },
+];
+
+/**
+ * Reusable Noura Stick-Figure Character System (viewBox 0 0 48 48).
+ * One unified minimal line-art style (#0D424D primary body, #1B7FA8 accent limbs, #FE8B03 equipment/energy)
+ * powering both the Hero 8-stage sequential multi-sport character and individual exercise cards.
+ */
+export const StickFigureRig: React.FC<{ kind: ActivityMotionKind }> = ({
+  kind,
+}) => {
   switch (kind) {
-    case "running":
+    case "walking":
       return (
-        <svg
-          viewBox="0 0 48 48"
-          fill="none"
-          className={className}
-          aria-hidden="true"
-        >
+        <g strokeLinecap="round" strokeLinejoin="round">
+          {/* Calm flat ground reference */}
           <path
-            d="M7 22H14M5 27H13"
-            stroke="#1B7FA8"
-            strokeOpacity="0.55"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            className="noura-run-trail"
+            d="M11 41H37"
+            stroke="#0D424D"
+            strokeOpacity="0.16"
+            strokeWidth="1.5"
           />
-          <g
-            className="noura-run-bob"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <circle cx="29" cy="12" r="3.4" fill="#1B7FA8" />
-            <path d="M27 17L23 27" stroke="#0D424D" strokeWidth="2.4" />
-            <path d="M26 19L34 22L38 19" stroke="#1B7FA8" strokeWidth="2" />
+          <g className="noura-walk-bob">
+            {/* Upright relaxed head & spine (never leaning forward like running) */}
+            <circle cx="24" cy="11" r="3.4" fill="#1B7FA8" />
+            <path d="M24 15.5V27.5" stroke="#0D424D" strokeWidth="2.4" />
+            {/* Relaxed natural arm swing */}
             <path
-              d="M23 27L31 32L29 40"
+              d="M24 18L19 24.5"
+              stroke="#0D424D"
+              strokeWidth="2"
+              className="noura-walk-arm-a"
+            />
+            <path
+              d="M24 18L29 24.5"
+              stroke="#1B7FA8"
+              strokeWidth="2"
+              className="noura-walk-arm-b"
+            />
+            {/* Gentle heel-toe alternating legs */}
+            <path
+              d="M24 27.5L19.5 35.5L17.5 40"
+              stroke="#0D424D"
+              strokeWidth="2.3"
+              className="noura-walk-leg-a"
+            />
+            <path
+              d="M24 27.5L28.5 35.5L30.5 40"
               stroke="#1B7FA8"
               strokeWidth="2.3"
+              className="noura-walk-leg-b"
+            />
+          </g>
+        </g>
+      );
+
+    case "running":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          {/* Speed motion streaks behind sprinter */}
+          <path
+            d="M6 20H14M4 25H13M7 30H14"
+            stroke="#1B7FA8"
+            strokeOpacity="0.58"
+            strokeWidth="1.8"
+            className="noura-run-trail"
+          />
+          <g className="noura-run-bob">
+            {/* Forward leaning athletic posture */}
+            <circle cx="30" cy="11.5" r="3.4" fill="#1B7FA8" />
+            <path d="M28.5 16L23 27" stroke="#0D424D" strokeWidth="2.5" />
+            {/* Pumping arms */}
+            <path d="M27 18.5L35 21.5L39 17.5" stroke="#1B7FA8" strokeWidth="2.1" />
+            <path d="M26 19.5L18.5 23L15.5 20" stroke="#0D424D" strokeWidth="2" />
+            {/* Fast wide alternating running stride */}
+            <path
+              d="M23 27L31.5 32.5L29 40.5"
+              stroke="#1B7FA8"
+              strokeWidth="2.4"
               className="noura-run-leg-a"
             />
             <path
-              d="M23 27L16 33L13 38"
+              d="M23 27L15 33L11.5 38"
               stroke="#0D424D"
-              strokeWidth="2.3"
+              strokeWidth="2.4"
               className="noura-run-leg-b"
             />
           </g>
-        </svg>
+        </g>
+      );
+
+    case "jumping-jacks":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          <g className="noura-jack-hop">
+            <circle cx="24" cy="11" r="3.4" fill="#1B7FA8" />
+            <path d="M24 15.5V27.5" stroke="#0D424D" strokeWidth="2.5" />
+            {/* Symmetrical overhead sweeping arms */}
+            <path
+              d="M23 18.5L13 12.5"
+              stroke="#1B7FA8"
+              strokeWidth="2.2"
+              className="noura-jack-arm-l"
+            />
+            <path
+              d="M25 18.5L35 12.5"
+              stroke="#FE8B03"
+              strokeWidth="2.2"
+              className="noura-jack-arm-r"
+            />
+            {/* Wide star-jump legs */}
+            <path
+              d="M23.5 27.5L16.5 39.5"
+              stroke="#0D424D"
+              strokeWidth="2.4"
+              className="noura-jack-leg-l"
+            />
+            <path
+              d="M24.5 27.5L31.5 39.5"
+              stroke="#1B7FA8"
+              strokeWidth="2.4"
+              className="noura-jack-leg-r"
+            />
+          </g>
+        </g>
+      );
+
+    case "hiking":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          {/* Sloped mountain ridge & peak */}
+          <path
+            d="M5 42L21 25L27 29L42 13L44 42Z"
+            fill="#1B7FA8"
+            fillOpacity="0.1"
+          />
+          <path
+            d="M5 42L21 25L27 29L42 13"
+            stroke="#0D424D"
+            strokeOpacity="0.45"
+            strokeWidth="2"
+          />
+          {/* Climber stepping upward on the mountain incline */}
+          <g className="noura-hike-climb">
+            <circle cx="24" cy="12.5" r="3.2" fill="#1B7FA8" />
+            <path d="M23 16.5L19 26" stroke="#0D424D" strokeWidth="2.4" />
+            {/* Climbing arm & trekking pole braced against slope */}
+            <path d="M22 19L30 18.5L32 28.5" stroke="#FE8B03" strokeWidth="2" />
+            <path d="M21 20L15 22" stroke="#0D424D" strokeWidth="2" />
+            {/* Elevated front climbing step */}
+            <path d="M19 26L27 26.5L26 32.5" stroke="#1B7FA8" strokeWidth="2.3" />
+            <path d="M19 26L14 33.5L11.5 37.5" stroke="#0D424D" strokeWidth="2.3" />
+          </g>
+        </g>
+      );
+
+    case "jump-rope":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          {/* Rotating overhead-to-underfoot rope arc */}
+          <g className="noura-rope-swing">
+            <path
+              d="M12.5 23.5Q24 46 35.5 23.5"
+              stroke="#FE8B03"
+              strokeWidth="2"
+            />
+          </g>
+          {/* Jumping figure holding handles */}
+          <g className="noura-rope-jump">
+            <circle cx="24" cy="11.5" r="3.3" fill="#1B7FA8" />
+            <path d="M24 16V27" stroke="#0D424D" strokeWidth="2.4" />
+            <path d="M24 18.5L16.5 22L12.5 23.5" stroke="#1B7FA8" strokeWidth="2" />
+            <path d="M24 18.5L31.5 22L35.5 23.5" stroke="#1B7FA8" strokeWidth="2" />
+            <path d="M24 27L20.5 35L21 38.5" stroke="#0D424D" strokeWidth="2.3" />
+            <path d="M24 27L27.5 35L27 38.5" stroke="#1B7FA8" strokeWidth="2.3" />
+          </g>
+        </g>
       );
 
     case "cycling":
       return (
-        <svg
-          viewBox="0 0 48 48"
-          fill="none"
-          className={className}
-          aria-hidden="true"
-        >
-          <path
-            d="M4 34H10"
-            stroke="#FE8B03"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            className="noura-run-trail"
-          />
-          {/* Rear Rotating Wheel */}
+        <g strokeLinecap="round" strokeLinejoin="round">
+          {/* Rear & Front rotating spoked wheels */}
           <g className="noura-wheel-spin">
-            <circle cx="14" cy="32" r="7.5" stroke="#1B7FA8" strokeWidth="2" />
+            <circle cx="13" cy="33" r="6.8" stroke="#1B7FA8" strokeWidth="2" />
             <path
-              d="M14 25V39M7 32H21"
+              d="M13 26.5V39.5M6.5 33H19.5"
               stroke="#1B7FA8"
               strokeOpacity="0.45"
               strokeWidth="1.2"
             />
           </g>
-          {/* Front Rotating Wheel */}
           <g className="noura-wheel-spin">
-            <circle cx="35" cy="32" r="7.5" stroke="#1B7FA8" strokeWidth="2" />
+            <circle cx="35" cy="33" r="6.8" stroke="#1B7FA8" strokeWidth="2" />
             <path
-              d="M35 25V39M28 32H42"
+              d="M35 26.5V39.5M28.5 33H41.5"
               stroke="#1B7FA8"
               strokeOpacity="0.45"
               strokeWidth="1.2"
             />
           </g>
-          {/* Minimal Bicycle Frame */}
+          {/* Bicycle frame */}
           <path
-            d="M14 32L23 20H32L35 32M23 20L25 32H14M20 17H26M30 16H35"
+            d="M13 33L21.5 24H31L35 33M21.5 24L23.5 33H13M29.5 21H33.5"
             stroke="#0D424D"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            strokeWidth="1.9"
           />
-        </svg>
+          {/* Rider leaning onto handlebars & pedaling */}
+          <circle cx="26.5" cy="11.5" r="3" fill="#0D424D" />
+          <path d="M24.5 15.5L19.5 22" stroke="#0D424D" strokeWidth="2.2" />
+          <path d="M24 16.5L31 21" stroke="#1B7FA8" strokeWidth="2" />
+          <path d="M19.5 22L24.5 27.5L23.5 33" stroke="#FE8B03" strokeWidth="2.2" />
+        </g>
       );
 
     case "swimming":
       return (
-        <svg
-          viewBox="0 0 48 48"
-          fill="none"
-          className={className}
-          aria-hidden="true"
-        >
-          {/* Gliding Minimal Swimmer */}
-          <g className="noura-swim-glide" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="33" cy="17" r="3.2" fill="#0D424D" />
-            <path
-              d="M13 24L25 21L32 23"
-              stroke="#0D424D"
-              strokeWidth="2.4"
-            />
-            <path
-              d="M23 21L29 14L35 16"
-              stroke="#1B7FA8"
-              strokeWidth="2.1"
-            />
+        <g strokeLinecap="round" strokeLinejoin="round">
+          <g className="noura-swim-glide">
+            <circle cx="34" cy="16.5" r="3.1" fill="#0D424D" />
+            <path d="M12 24L24.5 20.5L32 22.5" stroke="#0D424D" strokeWidth="2.4" />
+            {/* Freestyle stroke arm reaching ahead */}
+            <path d="M23.5 20.5L30 13.5L37 15.5" stroke="#1B7FA8" strokeWidth="2.1" />
+            <path d="M12 24L7 22" stroke="#FE8B03" strokeWidth="2" />
           </g>
-          {/* Flowing Horizontal Turquoise Water Waves */}
+          {/* Undulating water waves */}
           <g className="noura-water-wave-a">
             <path
               d="M2 31 Q 8 27, 14 31 T 26 31 T 38 31 T 50 31 T 62 31"
               stroke="#1B7FA8"
               strokeWidth="2.2"
-              strokeLinecap="round"
             />
           </g>
           <g className="noura-water-wave-b">
@@ -237,116 +252,410 @@ export const SportMotionIcon: React.FC<{
               stroke="#38A3CC"
               strokeOpacity="0.65"
               strokeWidth="1.8"
-              strokeLinecap="round"
             />
           </g>
-        </svg>
+        </g>
       );
 
-    case "strength":
+    case "elliptical":
       return (
-        <svg
-          viewBox="0 0 48 48"
-          fill="none"
-          className={className}
-          aria-hidden="true"
-        >
-          {/* Subtle Controlled Lifting Motion */}
-          <g className="noura-lift-motion" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M10 18H38" stroke="#0D424D" strokeWidth="2.4" />
-            <rect x="7" y="13" width="4" height="10" rx="1.5" fill="#1B7FA8" />
-            <rect x="37" y="13" width="4" height="10" rx="1.5" fill="#1B7FA8" />
-            <rect x="12" y="15" width="2.5" height="6" rx="1" fill="#FE8B03" />
-            <rect x="33.5" y="15" width="2.5" height="6" rx="1" fill="#FE8B03" />
+        <g strokeLinecap="round" strokeLinejoin="round">
+          {/* Machine base & flywheel */}
+          <path d="M9 41H39" stroke="#0D424D" strokeOpacity="0.3" strokeWidth="2" />
+          <circle cx="33" cy="36" r="4" stroke="#FE8B03" strokeWidth="1.8" />
+          <path d="M17 40L25 36L33 36" stroke="#1B7FA8" strokeWidth="1.8" />
+          {/* Reciprocating upright figure holding handles */}
+          <g className="noura-walk-bob">
+            <circle cx="23" cy="11" r="3.1" fill="#1B7FA8" />
+            <path d="M23 15V26" stroke="#0D424D" strokeWidth="2.4" />
+            <path d="M23 18L31 19L33 32" stroke="#0D424D" strokeWidth="2" />
+            <path d="M23 26L18 33.5L17 39.5" stroke="#0D424D" strokeWidth="2.2" className="noura-walk-leg-a" />
+            <path d="M23 26L27 33L26 37.5" stroke="#1B7FA8" strokeWidth="2.2" className="noura-walk-leg-b" />
           </g>
-          <circle cx="24" cy="24" r="3" fill="#0D424D" />
+        </g>
+      );
+
+    case "squat":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          <path d="M11 41H37" stroke="#0D424D" strokeOpacity="0.18" strokeWidth="1.6" />
+          <g className="noura-squat-drop">
+            <circle cx="22" cy="12" r="3.3" fill="#1B7FA8" />
+            {/* Straight torso lowering cleanly into squat */}
+            <path d="M21 16.5L18.5 26" stroke="#0D424D" strokeWidth="2.5" />
+            {/* Balance arms stretched forward */}
+            <path d="M20.5 19L32 19" stroke="#FE8B03" strokeWidth="2.2" />
+            {/* Deep knee bend */}
+            <path d="M18.5 26L27.5 28.5L26 40" stroke="#1B7FA8" strokeWidth="2.4" />
+            <path d="M18.5 26L15 32.5L17 40" stroke="#0D424D" strokeWidth="2.4" />
+          </g>
+        </g>
+      );
+
+    case "pushup":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          <path d="M6 39H42" stroke="#0D424D" strokeOpacity="0.22" strokeWidth="1.8" />
+          {/* Prone push-up posture lowering & raising chest */}
+          <g className="noura-pushup-body">
+            <circle cx="35" cy="21" r="3" fill="#1B7FA8" />
+            {/* Body plank line from shoulders to toes */}
+            <path d="M10 37L32 24" stroke="#0D424D" strokeWidth="2.6" />
+            {/* Pressing arms planted on floor */}
+            <path d="M31 24.5L35 31.5L34 38.5" stroke="#FE8B03" strokeWidth="2.3" />
+          </g>
+        </g>
+      );
+
+    case "plank":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          <path d="M6 38H42" stroke="#0D424D" strokeOpacity="0.22" strokeWidth="1.8" />
+          {/* Isometric forearm plank silhouette */}
+          <circle cx="36" cy="24.5" r="3" fill="#1B7FA8" />
+          <path d="M9 36.5L32.5 27.5" stroke="#0D424D" strokeWidth="2.6" />
+          {/* Forearm resting on floor */}
+          <path d="M32 28L33 36.5H39.5" stroke="#1B7FA8" strokeWidth="2.3" />
+          {/* Subtle core engagement line */}
           <path
-            d="M24 28V37M18 31L24 29L30 31M20 42L24 37L28 42"
-            stroke="#0D424D"
-            strokeWidth="2.1"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            d="M17 26.5H27"
+            stroke="#FE8B03"
+            strokeWidth="2.2"
+            className="noura-plank-pulse"
           />
-        </svg>
+        </g>
+      );
+
+    case "lunge":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          <path d="M8 41H40" stroke="#0D424D" strokeOpacity="0.18" strokeWidth="1.6" />
+          <g className="noura-lunge-step">
+            <circle cx="24" cy="11.5" r="3.2" fill="#1B7FA8" />
+            <path d="M24 16V26.5" stroke="#0D424D" strokeWidth="2.4" />
+            <path d="M24 19L19 23.5M24 19L29 23.5" stroke="#1B7FA8" strokeWidth="2" />
+            {/* Front 90-degree bent knee */}
+            <path d="M24 26.5L33 27.5L33 40" stroke="#FE8B03" strokeWidth="2.4" />
+            {/* Back dipping knee */}
+            <path d="M24 26.5L16.5 34.5L12.5 40" stroke="#0D424D" strokeWidth="2.4" />
+          </g>
+        </g>
+      );
+
+    case "dumbbell":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="24" cy="11" r="3.2" fill="#1B7FA8" />
+          <path d="M24 15.5V28M20 40L24 28L28 40" stroke="#0D424D" strokeWidth="2.4" />
+          {/* Dual controlled dumbbell curl arms */}
+          <g className="noura-dumbbell-curl">
+            <path d="M24 18.5L15 20V14" stroke="#1B7FA8" strokeWidth="2.1" />
+            <path d="M24 18.5L33 20V14" stroke="#1B7FA8" strokeWidth="2.1" />
+            <path d="M12.5 14H17.5" stroke="#FE8B03" strokeWidth="3" />
+            <path d="M30.5 14H35.5" stroke="#FE8B03" strokeWidth="3" />
+          </g>
+        </g>
+      );
+
+    case "barbell":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          <g className="noura-lift-motion">
+            <path d="M9 17H39" stroke="#0D424D" strokeWidth="2.4" />
+            <rect x="6.5" y="12" width="4" height="10" rx="1.4" fill="#1B7FA8" />
+            <rect x="37.5" y="12" width="4" height="10" rx="1.4" fill="#1B7FA8" />
+            <rect x="11.5" y="14" width="2.5" height="6" rx="1" fill="#FE8B03" />
+            <rect x="34" y="14" width="2.5" height="6" rx="1" fill="#FE8B03" />
+          </g>
+          <circle cx="24" cy="23.5" r="3" fill="#0D424D" />
+          <path
+            d="M24 27.5V36M17.5 30L24 28.5L30.5 30M20 41.5L24 36L28 41.5"
+            stroke="#0D424D"
+            strokeWidth="2.2"
+          />
+        </g>
+      );
+
+    case "resistance":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="24" cy="11.5" r="3.2" fill="#1B7FA8" />
+          <path d="M24 16V28M20 40L24 28L28 40" stroke="#0D424D" strokeWidth="2.4" />
+          {/* Stretching elastic chest band */}
+          <g className="noura-band-pull">
+            <path d="M12 20.5H36" stroke="#FE8B03" strokeWidth="2.5" />
+            <path d="M24 19L12 20.5M24 19L36 20.5" stroke="#1B7FA8" strokeWidth="2" />
+            <circle cx="11.5" cy="20.5" r="1.8" fill="#0D424D" />
+            <circle cx="36.5" cy="20.5" r="1.8" fill="#0D424D" />
+          </g>
+        </g>
       );
 
     case "yoga":
       return (
-        <svg
-          viewBox="0 0 48 48"
-          fill="none"
-          className={className}
-          aria-hidden="true"
-        >
-          {/* Calm Breathing Aura */}
+        <g strokeLinecap="round" strokeLinejoin="round">
           <circle
             cx="24"
             cy="24"
             r="17"
             stroke="#1B7FA8"
-            strokeOpacity="0.22"
-            strokeWidth="1.6"
+            strokeOpacity="0.2"
+            strokeWidth="1.5"
             className="noura-yoga-breathe"
           />
-          <g
-            className="noura-yoga-breathe"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <circle cx="24" cy="13" r="3.2" fill="#1B7FA8" />
-            <path
-              d="M24 18V30"
-              stroke="#0D424D"
-              strokeWidth="2.4"
-            />
-            <path
-              d="M14 23C17 20 21 20 24 21C27 20 31 20 34 23"
-              stroke="#1B7FA8"
-              strokeWidth="2.1"
-            />
-            <path
-              d="M14 35C18 31 22 30 24 30C26 30 30 31 34 35C30 37 18 37 14 35Z"
-              stroke="#0D424D"
-              strokeWidth="2.1"
-            />
+          {/* Tree balance pose */}
+          <g className="noura-yoga-breathe">
+            <circle cx="24" cy="12" r="3.1" fill="#1B7FA8" />
+            <path d="M24 16V28.5" stroke="#0D424D" strokeWidth="2.4" />
+            {/* Arms raised gently */}
+            <path d="M24 18C18 15 17 10 24 7.5C31 10 30 15 24 18" stroke="#1B7FA8" strokeWidth="2" />
+            {/* Tree leg tucked */}
+            <path d="M24 28.5V40" stroke="#0D424D" strokeWidth="2.3" />
+            <path d="M24 28.5L31 31.5L24 34" stroke="#FE8B03" strokeWidth="2.1" />
           </g>
-        </svg>
+        </g>
       );
 
-    case "sports":
+    case "pilates":
       return (
-        <svg
-          viewBox="0 0 48 48"
-          fill="none"
-          className={className}
-          aria-hidden="true"
-        >
-          <path
-            d="M8 34C14 18 28 12 40 16"
-            stroke="#1B7FA8"
-            strokeDasharray="3 4"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-          />
-          <g className="noura-run-bob">
-            <circle
-              cx="30"
-              cy="22"
-              r="9"
-              stroke="#0D424D"
-              strokeWidth="2"
-              fill="#1B7FA8"
-              fillOpacity="0.14"
-            />
-            <path
-              d="M23 17C27 20 31 24 37 26M24 28C28 24 32 19 35 15"
-              stroke="#1B7FA8"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
+        <g strokeLinecap="round" strokeLinejoin="round">
+          <path d="M7 39H41" stroke="#0D424D" strokeOpacity="0.2" strokeWidth="1.6" />
+          {/* Core V-sit hold */}
+          <g className="noura-yoga-breathe">
+            <circle cx="14.5" cy="18.5" r="3" fill="#1B7FA8" />
+            <path d="M16 22.5L22.5 34.5L37 22" stroke="#0D424D" strokeWidth="2.5" />
+            <path d="M19 26L30 25" stroke="#FE8B03" strokeWidth="2" />
           </g>
-          <circle cx="14" cy="34" r="2.5" fill="#FE8B03" />
-        </svg>
+        </g>
+      );
+
+    case "stretching":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 40H36" stroke="#0D424D" strokeOpacity="0.16" strokeWidth="1.6" />
+          <path d="M24 28L19.5 40M24 28L28.5 40" stroke="#0D424D" strokeWidth="2.3" />
+          {/* Side/overhead bending torso */}
+          <g className="noura-stretch-sway">
+            <circle cx="24" cy="12" r="3.2" fill="#1B7FA8" />
+            <path d="M24 28V16" stroke="#0D424D" strokeWidth="2.5" />
+            <path d="M24 18C27 12 31 9 34 8" stroke="#FE8B03" strokeWidth="2.2" />
+            <path d="M24 19L17 25" stroke="#1B7FA8" strokeWidth="2" />
+          </g>
+        </g>
+      );
+
+    case "football":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          <path d="M6 40H42" stroke="#0D424D" strokeOpacity="0.18" strokeWidth="1.5" />
+          {/* Kicking player */}
+          <circle cx="16.5" cy="12" r="3.1" fill="#1B7FA8" />
+          <path d="M16.5 16L15 27" stroke="#0D424D" strokeWidth="2.4" />
+          <path d="M16 19L23 21.5M15.5 19.5L10.5 23.5" stroke="#1B7FA8" strokeWidth="2" />
+          <path d="M15 27L13 39" stroke="#0D424D" strokeWidth="2.3" />
+          <path
+            d="M15 27L22.5 34.5L26 37"
+            stroke="#1B7FA8"
+            strokeWidth="2.3"
+            className="noura-kick-leg"
+          />
+          {/* Distinct soccer ball kicking off in arc */}
+          <g className="noura-ball-kick">
+            <circle
+              cx="27.5"
+              cy="36"
+              r="3.8"
+              fill="#FFFFFF"
+              stroke="#0D424D"
+              strokeWidth="1.8"
+            />
+            <circle cx="27.5" cy="36" r="1.4" fill="#FE8B03" />
+          </g>
+        </g>
+      );
+
+    case "basketball":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          {/* Hoop */}
+          <path d="M36 9V16M32 15H39" stroke="#0D424D" strokeWidth="2" />
+          {/* Dribbling player */}
+          <circle cx="16" cy="15" r="3" fill="#1B7FA8" />
+          <path d="M16 19V29M16 29L13 39M16 29L20 39" stroke="#0D424D" strokeWidth="2.3" />
+          <path d="M16 21L23 19" stroke="#1B7FA8" strokeWidth="2" />
+          {/* Arcing basketball */}
+          <g className="noura-ball-kick">
+            <circle cx="25" cy="24" r="3.4" fill="#FE8B03" stroke="#0D424D" strokeWidth="1.5" />
+          </g>
+        </g>
+      );
+
+    case "volleyball":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          <g className="noura-rope-jump">
+            <circle cx="20" cy="17" r="3" fill="#1B7FA8" />
+            <path d="M20 21V31M20 31L17 40M20 31L23.5 40" stroke="#0D424D" strokeWidth="2.3" />
+            <path d="M20 23L27 15" stroke="#1B7FA8" strokeWidth="2.1" />
+          </g>
+          <g className="noura-lift-motion">
+            <circle cx="31.5" cy="12" r="3.6" fill="#FFFFFF" stroke="#FE8B03" strokeWidth="2" />
+          </g>
+        </g>
+      );
+
+    case "tennis":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="17" cy="13" r="3" fill="#1B7FA8" />
+          <path d="M17 17V28M17 28L13 39M17 28L22 39" stroke="#0D424D" strokeWidth="2.3" />
+          <g className="noura-swing-arm">
+            <path d="M17 20L27 17" stroke="#0D424D" strokeWidth="2.1" />
+            <ellipse cx="30.5" cy="14" rx="3.4" ry="4.4" stroke="#1B7FA8" strokeWidth="1.8" />
+          </g>
+          <circle cx="37" cy="12" r="2.2" fill="#FE8B03" className="noura-ball-kick" />
+        </g>
+      );
+
+    case "badminton":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="17" cy="14" r="3" fill="#1B7FA8" />
+          <path d="M17 18V29M17 29L13.5 40M17 29L22 40" stroke="#0D424D" strokeWidth="2.3" />
+          <g className="noura-swing-arm">
+            <path d="M17 20L27 14" stroke="#0D424D" strokeWidth="2" />
+            <ellipse cx="30" cy="11.5" rx="3" ry="3.8" stroke="#1B7FA8" strokeWidth="1.6" />
+          </g>
+          {/* Shuttlecock cone */}
+          <path d="M36 16L39 12L41 16Z" fill="#FE8B03" className="noura-ball-kick" />
+        </g>
+      );
+
+    case "dancing":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          <g className="noura-dance-sway">
+            <circle cx="24" cy="11" r="3.2" fill="#FE8B03" />
+            <path d="M24 15.5V27.5" stroke="#0D424D" strokeWidth="2.4" />
+            <path d="M24 18C18 14 14 15 12 10" stroke="#1B7FA8" strokeWidth="2.1" />
+            <path d="M24 18C30 22 33 20 36 15" stroke="#1B7FA8" strokeWidth="2.1" />
+            <path d="M24 27.5L17 36L15 40" stroke="#0D424D" strokeWidth="2.3" />
+            <path d="M24 27.5L31 35L35 39" stroke="#1B7FA8" strokeWidth="2.3" />
+          </g>
+        </g>
+      );
+
+    case "aerobics":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          <g className="noura-jack-hop">
+            <circle cx="24" cy="11" r="3.2" fill="#1B7FA8" />
+            <path d="M24 15.5V27.5" stroke="#0D424D" strokeWidth="2.4" />
+            <path d="M24 18L15 13L18 9" stroke="#FE8B03" strokeWidth="2" />
+            <path d="M24 18L33 13L30 9" stroke="#FE8B03" strokeWidth="2" />
+            <path d="M24 27.5L23.5 40" stroke="#0D424D" strokeWidth="2.3" />
+            {/* High knee lift */}
+            <path d="M24 27.5L32 29L30 37" stroke="#1B7FA8" strokeWidth="2.3" />
+          </g>
+        </g>
       );
   }
+};
+
+/**
+ * Hero Multi-Sport Dynamic Character Animation:
+ * Cycles smoothly and quickly across Running -> Jumping Jacks -> Stretching -> Hiking ->
+ * Cycling -> Jump Rope -> Squats -> back to Running, inside one shared circular progress dial.
+ */
+export const ActivityHeroAnimation: React.FC<{
+  progressPct: number;
+}> = ({ progressPct }) => {
+  const [stepIdx, setStepIdx] = useState(0);
+
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    const id = window.setInterval(() => {
+      setStepIdx((prev) => (prev + 1) % HERO_SPORT_SEQUENCE.length);
+    }, 1650);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const currentStage = HERO_SPORT_SEQUENCE[stepIdx];
+  const r = 54;
+  const circ = 2 * Math.PI * r;
+  const clamped = Math.max(0, Math.min(100, progressPct));
+  const offset = circ * (1 - clamped / 100);
+
+  return (
+    <div className="flex shrink-0 flex-col items-center gap-2">
+      <div
+        data-hero-multisport-stage={currentStage.kind}
+        className="relative flex h-36 w-36 items-center justify-center sm:h-40 sm:w-40"
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 132 132" fill="none" className="h-full w-full">
+          {/* Outer Progress Ring Track */}
+          <circle
+            cx="66"
+            cy="66"
+            r={r}
+            stroke="#1B7FA8"
+            strokeOpacity="0.16"
+            strokeWidth="7"
+          />
+          <circle
+            cx="66"
+            cy="66"
+            r={r}
+            stroke="#1B7FA8"
+            strokeWidth="7"
+            strokeLinecap="round"
+            strokeDasharray={circ}
+            strokeDashoffset={offset}
+            transform="rotate(-90 66 66)"
+            className="transition-all duration-700 ease-out"
+          />
+          <circle cx="66" cy="12" r="3.5" fill="#FE8B03" />
+
+          {/* Unified Stick-Figure Rig Centered Inside Progress Ring */}
+          <g transform="translate(24 24) scale(1.75)">
+            <StickFigureRig kind={currentStage.kind} />
+          </g>
+        </svg>
+      </div>
+
+      {/* Subtle Compact Movement Label */}
+      <span
+        data-hero-sport-label
+        className="rounded-full border border-[#1B7FA8]/20 bg-white/90 px-3 py-0.5 text-[11px] font-black text-[#0D424D] shadow-xs"
+      >
+        {currentStage.labelFa}
+      </span>
+    </div>
+  );
+};
+
+/**
+ * Dedicated Exercise Selection Card Animated Icon using the shared StickFigureRig.
+ */
+export const SportMotionIcon: React.FC<{
+  kind: ActivityMotionKind;
+  className?: string;
+}> = ({ kind, className = "h-11 w-11" }) => {
+  return (
+    <svg
+      viewBox="0 0 48 48"
+      fill="none"
+      data-sport-motion={kind}
+      className={className}
+      aria-hidden="true"
+    >
+      <StickFigureRig kind={kind} />
+    </svg>
+  );
 };

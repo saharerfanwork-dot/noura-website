@@ -19,6 +19,8 @@ import {
   X,
 } from "lucide-react";
 import { AnimatedContent } from "../../../components/reactbits/AnimatedContent";
+import { BlurText } from "../../../components/reactbits/BlurText";
+import { CountUp } from "../../../components/reactbits/CountUp";
 import { faNum } from "../../../lib/format";
 import {
   ACTIVITY_CATALOG,
@@ -59,12 +61,11 @@ function formatDurationFa(minutes: number): string {
 
 /**
  * Complete Daily Physical Activity & Fitness Tracker (`#spread-activity`):
- * 1. Hero («بدن شما در حرکت است») + 4 primary dynamic metrics + running silhouette
- * 2. Workout Registration («امروز چه ورزشی انجام دادید؟») + 5 categories + MET calculator
+ * 1. Hero («پایش فعالیت بدنی و ورزش») + 4 primary dynamic metrics + 8-stage Multi-Sport character
+ * 2. Workout Registration («امروز چه ورزشی انجام دادید؟») + 5 categories + exercise-specific animations + MET calculator
  * 3. Weekly Activity Analysis («روند فعالیت شما در این هفته») — 7 full Persian weekdays
- * 4. Exercise Calendar & Weekly Routine («تقویم فعالیت بدنی شما»)
- * 5. Recent Workouts («فعالیت‌های اخیر شما») with sport-specific icons, edit & delete
- * 6. Step Counter («قدم‌های روزانه شما») — secondary section at the END with truthful Health Connect states
+ * 4. Exercise Calendar & Weekly Routine («تقویم فعالیت بدنی شما») with day-level edit/delete
+ * 5. Step Counter («قدم‌های روزانه شما») — secondary section at the END with truthful Health Connect states
  */
 export const ActivityFitnessSection: React.FC = () => {
   const [workouts, setWorkouts] = useState<WorkoutRecord[]>(
@@ -314,7 +315,7 @@ export const ActivityFitnessSection: React.FC = () => {
         aria-label="فعالیت بدنی و تناسب اندام در نورا"
         className="scroll-mt-24 space-y-8"
       >
-        {/* ── 1. SECTION HERO — TODAY'S ACTIVITY («بدن شما در حرکت است») ── */}
+        {/* ── 1. SECTION HERO — («پایش فعالیت بدنی و ورزش») ── */}
         <div
           className="overflow-hidden rounded-[2rem] border p-6 sm:p-8 lg:p-10"
           style={{
@@ -324,24 +325,20 @@ export const ActivityFitnessSection: React.FC = () => {
           }}
         >
           <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
-            <div className="space-y-3">
+            <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold text-[#1B7FA8]">
                 <span className="inline-flex items-center gap-1.5">
                   <Activity className="h-4 w-4" />
-                  پایش کامل فعالیت بدنی و ورزش روزانه
+                  تحرک و سلامت روزانه
                 </span>
                 <span className="rounded-full bg-[#1B7FA8]/12 px-2.5 py-0.5 text-[11px] text-[#0D424D]">
                   پیش‌نمایش تعاملی (قابل ثبت و ویرایش)
                 </span>
               </div>
 
-              <h2 className="font-persian text-3xl font-black leading-tight text-[#1D1A18] sm:text-4xl">
-                بدن شما در حرکت است
+              <h2 className="font-persian text-3xl font-black leading-tight text-[#1D1A18] sm:text-4xl lg:text-[2.65rem]">
+                <BlurText text="پایش فعالیت بدنی و ورزش" />
               </h2>
-              <p className="max-w-2xl font-persian text-sm leading-7 text-ink-2 sm:text-base">
-                فعالیت‌های روزانه‌تان را دنبال کنید و روند پیشرفت خود را بهتر
-                بشناسید.
-              </p>
 
               {/* Body Weight Control for Live MET Calculations */}
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -406,7 +403,7 @@ export const ActivityFitnessSection: React.FC = () => {
                 data-activity-today-kcal
                 className="mt-1.5 font-persian text-xl font-black tabular-nums text-[#1D1A18] sm:text-2xl"
               >
-                {faNum(todaySummary.totalKcal)}{" "}
+                <CountUp end={todaySummary.totalKcal} />{" "}
                 <span className="text-xs font-bold text-ink-3">کیلوکالری</span>
               </div>
             </div>
@@ -951,10 +948,51 @@ export const ActivityFitnessSection: React.FC = () => {
                 جزئیات روز {selectedDayData.label}:
               </div>
               {selectedDayData.active ? (
-                <div className="mt-1 text-ink-2">
-                  {faNum(selectedDayData.sessionCount)} جلسه •{" "}
-                  {formatDurationFa(selectedDayData.totalMin)} •{" "}
-                  {faNum(selectedDayData.totalKcal)} کیلوکالری فعال
+                <div className="mt-1.5 space-y-1.5">
+                  <div className="text-ink-2">
+                    {faNum(selectedDayData.sessionCount)} جلسه •{" "}
+                    {formatDurationFa(selectedDayData.totalMin)} •{" "}
+                    {faNum(selectedDayData.totalKcal)} کیلوکالری فعال
+                  </div>
+                  <div className="space-y-1 pt-1">
+                    {selectedDayData.items.map((w) => (
+                      <div
+                        key={w.id}
+                        className="flex items-center justify-between gap-2 rounded-lg bg-white/85 px-2.5 py-1.5 text-[11px]"
+                      >
+                        <div className="flex items-center gap-2">
+                          <SportMotionIcon
+                            kind={getActivityById(w.activityId).motionKind}
+                            className="h-6 w-6"
+                          />
+                          <span className="font-black text-[#1D1A18]">
+                            {w.nameFa}
+                          </span>
+                          <span className="text-ink-3">
+                            ({faNum(w.durationMin)} د)
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleEditWorkout(w)}
+                            aria-label={`ویرایش ${w.nameFa}`}
+                            className="inline-flex h-6 w-6 items-center justify-center rounded-md text-ink-3 hover:bg-[#1B7FA8]/10 hover:text-[#1B7FA8]"
+                          >
+                            <Edit3 className="h-3 w-3" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteWorkout(w.id)}
+                            aria-label={`حذف ${w.nameFa}`}
+                            className="inline-flex h-6 w-6 items-center justify-center rounded-md text-ink-3 hover:bg-red-500/10 hover:text-red-600"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               ) : (
                 <div className="mt-1 text-ink-3">
@@ -966,102 +1004,7 @@ export const ActivityFitnessSection: React.FC = () => {
           </div>
         </div>
 
-        {/* ── 5. RECENT WORKOUTS («فعالیت‌های اخیر شما») ────────────────── */}
-        <div
-          className="rounded-[2rem] border p-6 sm:p-8"
-          style={{
-            background: "var(--surface-card-solid)",
-            borderColor: "var(--hairline-strong)",
-          }}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 className="font-persian text-xl font-black text-[#1D1A18]">
-                فعالیت‌های اخیر شما
-              </h3>
-              <p className="mt-0.5 text-xs text-ink-3">
-                هر جلسه را می‌توانید ویرایش یا حذف کنید؛ کالری‌های دستی به‌عنوان
-                برآورد تخمینی نمایش داده می‌شوند.
-              </p>
-            </div>
-            <span className="text-xs font-bold text-ink-3">
-              {faNum(workouts.length)} فعالیت ثبت‌شده
-            </span>
-          </div>
-
-          {workouts.length === 0 ? (
-            <div className="mt-5 rounded-2xl border border-dashed border-ink-1/20 bg-[#FFF4E9]/50 p-6 text-center text-xs font-bold text-ink-3">
-              هنوز تمرینی ثبت نشده است. از بخش «امروز چه ورزشی انجام دادید؟» اولین
-              فعالیت خود را اضافه کنید.
-            </div>
-          ) : (
-            <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
-              {workouts.map((w) => (
-                <div
-                  key={w.id}
-                  data-workout-item={w.id}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-ink-1/10 bg-[#FFF4E9]/45 p-4 transition hover:border-[#1B7FA8]/35"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm">
-                      <SportMotionIcon kind={w.motionKind} className="h-10 w-10" />
-                    </div>
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="font-persian text-sm font-black text-[#1D1A18]">
-                          {w.nameFa}
-                        </span>
-                        <span className="rounded-full bg-[#1B7FA8]/12 px-2 py-0.5 text-[10px] font-extrabold text-[#0D424D]">
-                          {INTENSITY_LABELS[w.intensity]}
-                        </span>
-                        <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-ink-3">
-                          {w.source === "health-connect-sample"
-                            ? "نمونه Health Connect"
-                            : "ثبت دستی"}
-                        </span>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold text-ink-3">
-                        <span>
-                          {PERSIAN_WEEKDAYS[w.dayIndex]} • ساعت {w.startTime}
-                        </span>
-                        <span>• {faNum(w.durationMin)} دقیقه</span>
-                        {w.distanceKm && (
-                          <span>• {faNum(w.distanceKm)} کیلومتر</span>
-                        )}
-                      </div>
-                      <div className="text-[11px] font-extrabold text-[#1B7FA8]">
-                        {w.deviceActiveKcal !== undefined
-                          ? `${faNum(w.deviceActiveKcal)} کیلوکالری فعال (ثبت دستگاه)`
-                          : `${faNum(w.estimatedKcal)} کیلوکالری مصرف‌شده تخمینی`}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => handleEditWorkout(w)}
-                      aria-label={`ویرایش ${w.nameFa}`}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-ink-1/15 bg-white text-ink-2 transition hover:border-[#1B7FA8] hover:text-[#1B7FA8]"
-                    >
-                      <Edit3 className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteWorkout(w.id)}
-                      aria-label={`حذف ${w.nameFa}`}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-ink-1/15 bg-white text-ink-2 transition hover:border-red-500 hover:text-red-600"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* ── 6. STEP COUNTER — SECONDARY SECTION AT THE END («قدم‌های روزانه شما») ── */}
+        {/* ── 5. STEP COUNTER — SECONDARY SECTION AT THE END («قدم‌های روزانه شما») ── */}
         <div
           id="spread-steps"
           className="rounded-[2rem] border p-6 sm:p-8"

@@ -764,6 +764,30 @@ body {
   .noura-run-leg-a,
   .noura-run-leg-b,
   .noura-run-trail,
+  .noura-walk-bob,
+  .noura-walk-leg-a,
+  .noura-walk-leg-b,
+  .noura-walk-arm-a,
+  .noura-walk-arm-b,
+  .noura-jack-arm-l,
+  .noura-jack-arm-r,
+  .noura-jack-leg-l,
+  .noura-jack-leg-r,
+  .noura-jack-hop,
+  .noura-rope-swing,
+  .noura-rope-jump,
+  .noura-hike-climb,
+  .noura-squat-drop,
+  .noura-pushup-body,
+  .noura-lunge-step,
+  .noura-plank-pulse,
+  .noura-dumbbell-curl,
+  .noura-band-pull,
+  .noura-kick-leg,
+  .noura-ball-kick,
+  .noura-stretch-sway,
+  .noura-swing-arm,
+  .noura-dance-sway,
   .noura-wheel-spin,
   .noura-swim-glide,
   .noura-lift-motion,
@@ -1033,30 +1057,247 @@ body {
 /* ── Phase 2: Sport-Specific Minimal Athletic Animations ─────────────────── */
 @keyframes nouraRunBob {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-3px); }
+  50% { transform: translateY(-3.5px); }
 }
 .noura-run-bob {
-  animation: nouraRunBob 720ms ease-in-out infinite;
+  animation: nouraRunBob 540ms ease-in-out infinite;
 }
 
 @keyframes nouraRunLegA {
-  0%, 100% { transform: rotate(-22deg); }
-  50% { transform: rotate(24deg); }
+  0%, 100% { transform: rotate(-28deg); }
+  50% { transform: rotate(30deg); }
 }
 .noura-run-leg-a {
   transform-box: fill-box;
   transform-origin: top center;
-  animation: nouraRunLegA 720ms ease-in-out infinite;
+  animation: nouraRunLegA 540ms ease-in-out infinite;
 }
 
 @keyframes nouraRunLegB {
-  0%, 100% { transform: rotate(24deg); }
-  50% { transform: rotate(-22deg); }
+  0%, 100% { transform: rotate(30deg); }
+  50% { transform: rotate(-28deg); }
 }
 .noura-run-leg-b {
   transform-box: fill-box;
   transform-origin: top center;
-  animation: nouraRunLegB 720ms ease-in-out infinite;
+  animation: nouraRunLegB 540ms ease-in-out infinite;
+}
+
+/* Calm upright walking rhythm (clearly slower & gentler than running) */
+@keyframes nouraWalkBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-1.2px); }
+}
+.noura-walk-bob {
+  animation: nouraWalkBob 1280ms ease-in-out infinite;
+}
+@keyframes nouraWalkLegA {
+  0%, 100% { transform: rotate(-11deg); }
+  50% { transform: rotate(12deg); }
+}
+.noura-walk-leg-a {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: nouraWalkLegA 1280ms ease-in-out infinite;
+}
+@keyframes nouraWalkLegB {
+  0%, 100% { transform: rotate(12deg); }
+  50% { transform: rotate(-11deg); }
+}
+.noura-walk-leg-b {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: nouraWalkLegB 1280ms ease-in-out infinite;
+}
+.noura-walk-arm-a {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: nouraWalkLegB 1280ms ease-in-out infinite;
+}
+.noura-walk-arm-b {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: nouraWalkLegA 1280ms ease-in-out infinite;
+}
+
+/* Jumping jacks (حرکت پروانه) */
+@keyframes nouraJackHop {
+  0%, 100% { transform: translateY(1px); }
+  50% { transform: translateY(-3.5px); }
+}
+.noura-jack-hop {
+  animation: nouraJackHop 760ms ease-in-out infinite;
+}
+@keyframes nouraJackArmL {
+  0%, 100% { transform: rotate(36deg); }
+  50% { transform: rotate(-68deg); }
+}
+.noura-jack-arm-l {
+  transform-box: fill-box;
+  transform-origin: 90% 15%;
+  animation: nouraJackArmL 760ms ease-in-out infinite;
+}
+@keyframes nouraJackArmR {
+  0%, 100% { transform: rotate(-36deg); }
+  50% { transform: rotate(68deg); }
+}
+.noura-jack-arm-r {
+  transform-box: fill-box;
+  transform-origin: 10% 15%;
+  animation: nouraJackArmR 760ms ease-in-out infinite;
+}
+@keyframes nouraJackLegL {
+  0%, 100% { transform: rotate(6deg); }
+  50% { transform: rotate(-22deg); }
+}
+.noura-jack-leg-l {
+  transform-box: fill-box;
+  transform-origin: top right;
+  animation: nouraJackLegL 760ms ease-in-out infinite;
+}
+@keyframes nouraJackLegR {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(22deg); }
+}
+.noura-jack-leg-r {
+  transform-box: fill-box;
+  transform-origin: top left;
+  animation: nouraJackLegR 760ms ease-in-out infinite;
+}
+
+/* Jump Rope (طناب زدن) */
+@keyframes nouraRopeSwing {
+  0%, 100% { transform: scaleY(1); opacity: 0.9; }
+  50% { transform: scaleY(-0.92); opacity: 1; }
+}
+.noura-rope-swing {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nouraRopeSwing 640ms linear infinite;
+}
+@keyframes nouraRopeJump {
+  0%, 100% { transform: translateY(1px); }
+  45%, 55% { transform: translateY(-4.5px); }
+}
+.noura-rope-jump {
+  animation: nouraRopeJump 640ms ease-in-out infinite;
+}
+
+/* Hiking slope climb (کوهنوردی) */
+@keyframes nouraHikeClimb {
+  0%, 100% { transform: translate(0px, 2px); }
+  50% { transform: translate(3px, -3px); }
+}
+.noura-hike-climb {
+  animation: nouraHikeClimb 1050ms ease-in-out infinite;
+}
+
+/* Squats & Pushups & Lunges & Dumbbell & Plank & Resistance Band */
+@keyframes nouraSquatDrop {
+  0%, 100% { transform: translateY(-1px) scaleY(1); }
+  50% { transform: translateY(6px) scaleY(0.84); }
+}
+.noura-squat-drop {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: nouraSquatDrop 1450ms ease-in-out infinite;
+}
+
+@keyframes nouraPushupBody {
+  0%, 100% { transform: translateY(-2px) rotate(-6deg); }
+  50% { transform: translateY(4px) rotate(4deg); }
+}
+.noura-pushup-body {
+  transform-box: fill-box;
+  transform-origin: right bottom;
+  animation: nouraPushupBody 1400ms ease-in-out infinite;
+}
+
+@keyframes nouraLungeStep {
+  0%, 100% { transform: translateY(0px) translateX(0px); }
+  50% { transform: translateY(5px) translateX(2.5px); }
+}
+.noura-lunge-step {
+  animation: nouraLungeStep 1350ms ease-in-out infinite;
+}
+
+@keyframes nouraPlankPulse {
+  0%, 100% { opacity: 0.45; transform: scaleX(0.95); }
+  50% { opacity: 1; transform: scaleX(1.06); }
+}
+.noura-plank-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nouraPlankPulse 1800ms ease-in-out infinite;
+}
+
+@keyframes nouraDumbbellCurl {
+  0%, 100% { transform: translateY(4px); }
+  50% { transform: translateY(-4px); }
+}
+.noura-dumbbell-curl {
+  animation: nouraDumbbellCurl 1300ms ease-in-out infinite;
+}
+
+@keyframes nouraBandPull {
+  0%, 100% { transform: scaleX(0.82); }
+  50% { transform: scaleX(1.18); }
+}
+.noura-band-pull {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nouraBandPull 1450ms ease-in-out infinite;
+}
+
+/* Football Kick + Ball Motion (فوتبال) */
+@keyframes nouraKickLeg {
+  0%, 100% { transform: rotate(22deg); }
+  45% { transform: rotate(-34deg); }
+}
+.noura-kick-leg {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: nouraKickLeg 1150ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@keyframes nouraBallKick {
+  0% { transform: translate(0px, 0px) scale(1); }
+  45% { transform: translate(11px, -7px) scale(1.05); }
+  75% { transform: translate(14px, 0px) scale(0.98); }
+  100% { transform: translate(0px, 0px) scale(1); }
+}
+.noura-ball-kick {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nouraBallKick 1150ms ease-in-out infinite;
+}
+
+/* Stretching, Racquet Swings, Dance */
+@keyframes nouraStretchSway {
+  0%, 100% { transform: rotate(-12deg); }
+  50% { transform: rotate(12deg); }
+}
+.noura-stretch-sway {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: nouraStretchSway 2100ms ease-in-out infinite;
+}
+@keyframes nouraSwingArm {
+  0%, 100% { transform: rotate(28deg); }
+  45% { transform: rotate(-42deg); }
+}
+.noura-swing-arm {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: nouraSwingArm 1150ms ease-in-out infinite;
+}
+@keyframes nouraDanceSway {
+  0%, 100% { transform: translateX(-2px) rotate(-5deg); }
+  50% { transform: translateX(2px) rotate(5deg); }
+}
+.noura-dance-sway {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: nouraDanceSway 920ms ease-in-out infinite;
 }
 
 @keyframes nouraRunTrail {
@@ -1075,7 +1316,7 @@ body {
 .noura-wheel-spin {
   transform-box: fill-box;
   transform-origin: center;
-  animation: nouraWheelSpin 2.2s linear infinite;
+  animation: nouraWheelSpin 1.9s linear infinite;
 }
 
 @keyframes nouraSwimGlide {
@@ -1083,7 +1324,7 @@ body {
   50% { transform: translateX(3px) translateY(-2px); }
 }
 .noura-swim-glide {
-  animation: nouraSwimGlide 2s ease-in-out infinite;
+  animation: nouraSwimGlide 1.6s ease-in-out infinite;
 }
 
 @keyframes nouraLiftMotion {
@@ -1091,7 +1332,7 @@ body {
   50% { transform: translateY(-5px); }
 }
 .noura-lift-motion {
-  animation: nouraLiftMotion 1.9s ease-in-out infinite;
+  animation: nouraLiftMotion 1.6s ease-in-out infinite;
 }
 
 @keyframes nouraYogaBreathe {
@@ -1101,5 +1342,5 @@ body {
 .noura-yoga-breathe {
   transform-box: fill-box;
   transform-origin: center;
-  animation: nouraYogaBreathe 3.8s ease-in-out infinite;
+  animation: nouraYogaBreathe 3.4s ease-in-out infinite;
 }
