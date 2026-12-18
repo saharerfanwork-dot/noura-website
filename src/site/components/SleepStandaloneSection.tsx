@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
-import { Lock, Moon, Sparkles, Star, Sun } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { Edit3, Lock, Moon, Plus, Sparkles, Star, Sun, X } from "lucide-react";
 import { AnimatedContent } from "../../components/reactbits/AnimatedContent";
 import { GlareHover } from "../../components/reactbits/GlareHover";
 import { faNum } from "../../lib/format";
@@ -16,6 +16,8 @@ interface SleepPreviewNight {
   wasoMin: number;
   quality: number;
   measured: boolean;
+  napMin?: number;
+  note?: string;
 }
 
 const SLEEP_PREVIEW_WEEK: SleepPreviewNight[] = [
@@ -105,6 +107,30 @@ function formatMinutesFa(totalMin: number): string {
   return `${faNum(h)} ساعت و ${faNum(m)} دقیقه`;
 }
 
+function toAsciiClock(clock: string): string {
+  return clock.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+}
+
+function toFaClock(clock: string): string {
+  return clock.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+}
+
+function parseClockMinutes(clock: string): number {
+  const [hStr = "23", mStr = "30"] = toAsciiClock(clock).split(":");
+  const h = Number(hStr) || 0;
+  const m = Number(mStr) || 0;
+  return h * 60 + m;
+}
+
+function computeSleepSpanMin(bedClock: string, wakeClock: string): number {
+  const bed = parseClockMinutes(bedClock);
+  const wake = parseClockMinutes(wakeClock);
+  const diff = (wake - bed + 1440) % 1440;
+  return diff > 0 ? diff : 420;
+}
+
+const SLEEP_STORAGE_KEY = "noura-sleep-v1";
+
 /**
  * Custom animated falling-asleep eye SVG (line art):
  * Open -> slow blink -> eyelid gradually closes -> rests closed -> repeats.
@@ -153,36 +179,122 @@ const AnimatedSleepEye: React.FC = () => (
  * Standalone full-width Sleep («خواب») section grounded in
  * NouraFlutterApp (`lib/data/sleep.dart`, `lib/screens/sleep/sleep_reference_page.dart`).
  */
-export const SleepStandaloneSection: React.FC = () => {
+export const SleepStandaloneSection: React.FC<{ embedded?: boolean }> = ({
+  embedded = false,
+}) => {
+  const [nights, setNights] = useState<SleepPreviewNight[]>(SLEEP_PREVIEW_WEEK);
   const [sleepIdx, setSleepIdx] = useState(SLEEP_PREVIEW_WEEK.length - 1);
   const [qualityOverrides, setQualityOverrides] = useState<Record<number, number>>({});
+  const [hydrated, setHydrated] = useState(false);
 
-  const sleepDay = SLEEP_PREVIEW_WEEK[sleepIdx];
+  // Manual Sleep / Nap / Note Drawer State
+  const [logOpen, setLogOpen] = useState(false);
+  const [editBed, setEditBed] = useState("23:30");
+  const [editWake, setEditWake] = useState("07:15");
+  const [editNapMin, setEditNapMin] = useState("0");
+  const [editNote, setEditNote] = useState("");
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(SLEEP_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as {
+          nights?: SleepPreviewNight[];
+          qualityOverrides?: Record<number, number>;
+        };
+        if (Array.isArray(parsed.nights) && parsed.nights.length === SLEEP_PREVIEW_WEEK.length) {
+          setNights(parsed.nights);
+        }
+        if (parsed.qualityOverrides && typeof parsed.qualityOverrides === "object") {
+          setQualityOverrides(parsed.qualityOverrides);
+        }
+      }
+    } catch {
+      // Keep default preview
+    }
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      window.localStorage.setItem(
+        SLEEP_STORAGE_KEY,
+        JSON.stringify({ nights, qualityOverrides })
+      );
+    } catch {
+      // Ignore quota
+    }
+  }, [hydrated, nights, qualityOverrides]);
+
+  const sleepDay = nights[sleepIdx] ?? nights[0];
   const currentQuality = qualityOverrides[sleepIdx] ?? sleepDay.quality;
 
-  const sleepEfficiency = Math.round((sleepDay.asleepMin / sleepDay.inBedMin) * 100);
+  const sleepEfficiency = Math.round(
+    (sleepDay.asleepMin / Math.max(1, sleepDay.inBedMin)) * 100
+  );
 
   const weeklyDebtMin = useMemo(() => {
     const goalMin = 480; // 8h midpoint of NSF/AASM 7-9h adult range
-    return SLEEP_PREVIEW_WEEK.reduce(
+    return nights.reduce(
       (sum, night) => sum + Math.max(0, goalMin - night.asleepMin),
       0
     );
-  }, []);
+  }, [nights]);
 
-  return (
-    <section
-      id="spread-sleep"
-      aria-label="خواب شبانه در نورا"
-      className="scroll-mt-24 border-b py-16 sm:py-24 lg:py-28"
-      style={{ borderColor: "var(--hairline)" }}
-    >
-      <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
-        <AnimatedContent distance={24} duration={560}>
-          <GlareHover
-            glareColor="rgba(185, 184, 255, 0.16)"
-            className="rounded-[2.25rem]"
-          >
+  // Dynamic bedtime consistency (±minutes spread across logged nights)
+  const consistencySpreadMin = useMemo(() => {
+    const offsets = nights.map((n) => {
+      const m = parseClockMinutes(n.bedtime);
+      // Center around midnight (e.g., 23:00 = -60, 00:30 = +30)
+      return m >= 720 ? m - 1440 : m;
+    });
+    const avg = offsets.reduce((a, b) => a + b, 0) / Math.max(1, offsets.length);
+    const meanAbsDev =
+      offsets.reduce((a, v) => a + Math.abs(v - avg), 0) /
+      Math.max(1, offsets.length);
+    return Math.round(meanAbsDev);
+  }, [nights]);
+
+  const handleOpenSleepLog = () => {
+    setEditBed(toAsciiClock(sleepDay.bedtime));
+    setEditWake(toAsciiClock(sleepDay.wakeTime));
+    setEditNapMin(String(sleepDay.napMin ?? 0));
+    setEditNote(sleepDay.note ?? "");
+    setLogOpen(true);
+  };
+
+  const handleSaveManualSleep = (e: React.FormEvent) => {
+    e.preventDefault();
+    const totalMin = computeSleepSpanMin(editBed, editWake);
+    const parsedNap = Math.max(0, Math.min(240, Number(editNapMin) || 0));
+    setNights((prev) =>
+      prev.map((n, idx) =>
+        idx === sleepIdx
+          ? {
+              ...n,
+              bedtime: toFaClock(editBed),
+              wakeTime: toFaClock(editWake),
+              asleepMin: totalMin,
+              inBedMin: totalMin,
+              wasoCount: 0,
+              wasoMin: 0,
+              measured: false, // Manual records never fabricate sleep stages or WASO
+              napMin: parsedNap > 0 ? parsedNap : undefined,
+              note: editNote.trim() || undefined,
+            }
+          : n
+      )
+    );
+    setLogOpen(false);
+  };
+
+  const content = (
+    <AnimatedContent distance={24} duration={560}>
+      <GlareHover
+        glareColor="rgba(185, 184, 255, 0.16)"
+        className="rounded-[2.25rem]"
+      >
             <div
               className="relative overflow-hidden rounded-[2.25rem] border p-7 sm:p-10 lg:p-14"
               style={{
@@ -358,12 +470,117 @@ export const SleepStandaloneSection: React.FC = () => {
                         </div>
                         <div className="mt-1 flex items-center gap-1.5 text-lg font-black text-sky-200">
                           <Sparkles className="h-4 w-4 text-[#FFB74D]" />
-                          <span>پایدار (±۲۸ دقیقه)</span>
+                          <span>پایدار (±{faNum(consistencySpreadMin)} دقیقه)</span>
                         </div>
                         <p className="mt-1 text-[11px] leading-5 text-indigo-100/75">
                           بر اساس نوسان ساعت خواب و بیداری در ۷ شب اخیر
                         </p>
                       </div>
+                    </div>
+
+                    {/* Sleep Note & Nap Badge + Manual Entry Trigger */}
+                    <div className="rounded-2xl border border-white/15 bg-[#11153A]/75 px-4 py-3.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="text-xs font-black text-white">
+                          یادداشت، چرت روزانه و ثبت دستی
+                        </div>
+                        <button
+                          type="button"
+                          data-sleep-log-toggle
+                          onClick={() =>
+                            logOpen ? setLogOpen(false) : handleOpenSleepLog()
+                          }
+                          className="inline-flex items-center gap-1 rounded-full bg-[#FE8B03] px-3 py-1 text-[11px] font-black text-[#1D1A18] transition hover:opacity-95"
+                        >
+                          {logOpen ? (
+                            <>
+                              <X className="h-3 w-3" />
+                              <span>بستن</span>
+                            </>
+                          ) : (
+                            <>
+                              <Edit3 className="h-3 w-3" />
+                              <span>ثبت خواب یا چرت</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+
+                      {(sleepDay.napMin || sleepDay.note) && !logOpen && (
+                        <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-indigo-100/90">
+                          {sleepDay.napMin ? (
+                            <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-bold text-[#FFB74D]">
+                              چرت روزانه: {faNum(sleepDay.napMin)} دقیقه
+                            </span>
+                          ) : null}
+                          {sleepDay.note ? (
+                            <span className="text-indigo-100/80">
+                              «{sleepDay.note}»
+                            </span>
+                          ) : null}
+                        </div>
+                      )}
+
+                      {logOpen && (
+                        <form
+                          onSubmit={handleSaveManualSleep}
+                          data-sleep-manual-form="true"
+                          className="mt-3 space-y-2.5 border-t border-white/10 pt-3 text-[11px]"
+                        >
+                          <div className="grid grid-cols-3 gap-2">
+                            <label className="space-y-1 font-bold text-indigo-100">
+                              <span>شروع خواب</span>
+                              <input
+                                type="time"
+                                value={editBed}
+                                onChange={(e) => setEditBed(e.target.value)}
+                                className="w-full rounded-lg border border-white/20 bg-white/10 px-2 py-1 font-black text-white"
+                              />
+                            </label>
+                            <label className="space-y-1 font-bold text-indigo-100">
+                              <span>بیداری نهایی</span>
+                              <input
+                                type="time"
+                                value={editWake}
+                                onChange={(e) => setEditWake(e.target.value)}
+                                className="w-full rounded-lg border border-white/20 bg-white/10 px-2 py-1 font-black text-white"
+                              />
+                            </label>
+                            <label className="space-y-1 font-bold text-indigo-100">
+                              <span>چرت (دقیقه)</span>
+                              <input
+                                type="number"
+                                min={0}
+                                max={240}
+                                value={editNapMin}
+                                onChange={(e) => setEditNapMin(e.target.value)}
+                                className="w-full rounded-lg border border-white/20 bg-white/10 px-2 py-1 font-black text-white"
+                              />
+                            </label>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <input
+                              type="text"
+                              value={editNote}
+                              onChange={(e) => setEditNote(e.target.value)}
+                              placeholder="یادداشت و عوامل مؤثر (اختیاری)..."
+                              className="min-w-[160px] flex-1 rounded-lg border border-white/20 bg-white/10 px-2.5 py-1.5 text-white placeholder:text-indigo-200/50"
+                            />
+                            <button
+                              type="submit"
+                              data-sleep-save-btn
+                              className="inline-flex items-center gap-1 rounded-lg bg-[#FE8B03] px-3 py-1.5 font-black text-[#1D1A18]"
+                            >
+                              <Plus className="h-3 w-3" />
+                              <span>ذخیره</span>
+                            </button>
+                          </div>
+                          <p className="text-[10px] leading-4 text-indigo-200/75">
+                            برای ثبت دستی، مرحلهٔ خواب ساخته نمی‌شود؛ یادداشت شخصی
+                            دادهٔ دستگاه را تغییر نمی‌دهد.
+                          </p>
+                        </form>
+                      )}
                     </div>
 
                     {/* Interactive Subjective Sleep Quality (1 to 5 Stars) */}
@@ -415,7 +632,7 @@ export const SleepStandaloneSection: React.FC = () => {
                     </div>
 
                     <div className="mt-8 grid grid-cols-7 items-end gap-1.5 sm:gap-3">
-                      {SLEEP_PREVIEW_WEEK.map((s, idx) => {
+                      {nights.map((s, idx) => {
                         const active = sleepIdx === idx;
                         const hours = +(s.asleepMin / 60).toFixed(1);
                         const heightPct = Math.round((hours / 9.2) * 100);
@@ -469,6 +686,25 @@ export const SleepStandaloneSection: React.FC = () => {
             </div>
           </GlareHover>
         </AnimatedContent>
+  );
+
+  if (embedded) {
+    return (
+      <div id="spread-sleep" aria-label="خواب شبانه در نورا" className="scroll-mt-28">
+        {content}
+      </div>
+    );
+  }
+
+  return (
+    <section
+      id="spread-sleep"
+      aria-label="خواب شبانه در نورا"
+      className="scroll-mt-24 border-b py-16 sm:py-24 lg:py-28"
+      style={{ borderColor: "var(--hairline)" }}
+    >
+      <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+        {content}
       </div>
     </section>
   );

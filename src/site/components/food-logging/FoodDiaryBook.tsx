@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, ChevronLeft, ChevronRight, Minus, Plus, Trash2 } from "lucide-react";
 import { SpotlightCard } from "../../../components/reactbits/SpotlightCard";
 import { faNum } from "../../../lib/format";
+import { DailyNutritionSummary } from "./DailyNutritionSummary";
 import {
   DiaryEntry,
   MEAL_LABELS,
@@ -18,6 +19,8 @@ interface FoodDiaryBookProps {
   flipDirection: "next" | "prev";
   flipKey: number;
   entriesByMeal: Record<MealSlot, DiaryEntry[]>;
+  selectedDayOffset: number;
+  onSelectDayOffset: (nextOffset: number) => void;
   onSelectMeal: (meal: MealSlot) => void;
   onUpdateEntryGrams: (meal: MealSlot, uid: string, nextCount: number, nextGrams: number) => void;
   onRemoveEntry: (meal: MealSlot, uid: string) => void;
@@ -41,6 +44,8 @@ export const FoodDiaryBook: React.FC<FoodDiaryBookProps> = ({
   flipDirection,
   flipKey,
   entriesByMeal,
+  selectedDayOffset,
+  onSelectDayOffset,
   onSelectMeal,
   onUpdateEntryGrams,
   onRemoveEntry,
@@ -121,6 +126,12 @@ export const FoodDiaryBook: React.FC<FoodDiaryBookProps> = ({
       fat_g: Number(fat_g.toFixed(1)),
     };
   }, [entriesByMeal]);
+
+  const loggedMealsCount = useMemo(
+    () =>
+      MEAL_ORDER.filter((slot) => (entriesByMeal[slot] ?? []).length > 0).length,
+    [entriesByMeal]
+  );
 
   const totalMacroGrams = Math.max(
     1,
@@ -437,7 +448,7 @@ export const FoodDiaryBook: React.FC<FoodDiaryBookProps> = ({
         </div>
       </div>
 
-      {/* ── SEPARATE DAILY NUTRITIONAL OVERVIEW (NEVER MIXED WITH SINGLE MEAL) ── */}
+      {/* ── SEPARATE DAILY NUTRITIONAL OVERVIEW (REAL NORA APP DESIGN) ── */}
       <div
         className="rounded-2xl border p-4"
         style={{
@@ -448,10 +459,13 @@ export const FoodDiaryBook: React.FC<FoodDiaryBookProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
+            data-daily-overview-toggle
             onClick={() => setShowDailyOverview((v) => !v)}
             className="text-xs font-extrabold text-teal-brand hover:underline"
           >
-            {showDailyOverview ? "بستن جمع کل روزانه ▴" : "مشاهده‌ی جمع کل روزانه (۴ وعده) ▾"}
+            {showDailyOverview
+              ? "بستن جمع کل روزانه ▴"
+              : "مشاهده‌ی جمع کل روزانه (۴ وعده) ▾"}
           </button>
 
           <span className="text-xs font-black tabular-nums text-ink-1">
@@ -460,28 +474,26 @@ export const FoodDiaryBook: React.FC<FoodDiaryBookProps> = ({
         </div>
 
         {showDailyOverview && (
-          <div className="mt-3 grid grid-cols-3 gap-2 border-t pt-3 text-center text-xs" style={{ borderColor: "var(--hairline)" }}>
-            <div>
-              <span className="text-ink-3">پروتئین کل: </span>
-              <span className="font-black text-macro-protein">{faNum(dailyTotals.protein_g)} گ</span>
-            </div>
-            <div>
-              <span className="text-ink-3">کربوهیدرات کل: </span>
-              <span className="font-black text-ink-1">{faNum(dailyTotals.carb_g)} گ</span>
-            </div>
-            <div>
-              <span className="text-ink-3">چربی کل: </span>
-              <span className="font-black text-macro-fat">{faNum(dailyTotals.fat_g)} گ</span>
-            </div>
-          </div>
+          <DailyNutritionSummary
+            selectedDayOffset={selectedDayOffset}
+            onSelectDayOffset={onSelectDayOffset}
+            dailyTotals={dailyTotals}
+            loggedMealsCount={loggedMealsCount}
+          />
         )}
 
-        <div className="mt-2 flex items-center justify-between text-[11px] font-bold text-ink-4">
-          <span>مقادیر بر اساس جدول بومی و مرجع USDA / WHO</span>
+        <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px] font-bold text-ink-4">
+          <span>
+            {loggedMealsCount > 0
+              ? `تاکنون ${faNum(loggedMealsCount)} از ۴ وعده‌ی این روز (${faNum(
+                  dailyTotals.kcal
+                )} کالری) ثبت شده است.`
+              : "برای این روز هنوز وعده‌ای ثبت نشده است."}
+          </span>
           <button
             type="button"
             onClick={onJumpToSpreads}
-            className="text-teal-brand hover:underline"
+            className="shrink-0 text-teal-brand hover:underline"
           >
             ادامه‌ی ابعاد سلامت ↓
           </button>

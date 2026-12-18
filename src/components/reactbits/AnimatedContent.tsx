@@ -45,7 +45,7 @@ export const AnimatedContent: React.FC<AnimatedContentProps> = ({
           io.disconnect();
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.02 }
     );
     io.observe(el);
     return () => io.disconnect();

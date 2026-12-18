@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { faNum } from "../../lib/format";
 import { Droplets, ShieldCheck, Sparkles, Target } from "lucide-react";
 
@@ -72,6 +72,28 @@ export const CaloriePlanner: React.FC<{ onOpenDownload: () => void }> = ({
       hitFloor,
     };
   }, [sex, goal, age, height, weight, activity]);
+
+  // Share live Mifflin-St Jeor target with Daily Nutrition Summary (never duplicated logic)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const payload = {
+        calories: plan.calories,
+        proteinG: plan.proteinG,
+        carbsG: plan.carbsG,
+        fatG: plan.fatG,
+      };
+      window.localStorage.setItem(
+        "noura-nutrition-target-v1",
+        JSON.stringify(payload)
+      );
+      window.dispatchEvent(
+        new CustomEvent("noura:target-updated", { detail: payload })
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }, [plan.calories, plan.carbsG, plan.fatG, plan.proteinG]);
 
   return (
     <div className="noura-card overflow-hidden rounded-[2rem] p-5 sm:p-7">

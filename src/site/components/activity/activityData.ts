@@ -455,6 +455,11 @@ export function savePersistedActivity(
       ACTIVITY_STORAGE_KEY,
       JSON.stringify({ workouts, weightKg })
     );
+    window.dispatchEvent(
+      new CustomEvent("noura:activity-updated", {
+        detail: { workouts, weightKg },
+      })
+    );
   } catch {
     // Ignore storage quota errors
   }

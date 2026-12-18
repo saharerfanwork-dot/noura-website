@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Camera,
   Check,
@@ -17,6 +17,7 @@ import { TextType } from "../../components/reactbits/TextType";
 import { faNum } from "../../lib/format";
 import { AnimatedPillars } from "./food-logging/AnimatedPillars";
 import { CameraCaptureStage } from "./food-logging/CameraCaptureStage";
+import { getDayStorageKey } from "./food-logging/DailyNutritionSummary";
 import { FoodDiaryBook } from "./food-logging/FoodDiaryBook";
 import {
   DiaryEntry,
@@ -135,18 +136,80 @@ const TEXT_QUICK_PHRASES: {
 
 const VOICE_WAVE_HEIGHTS = [24, 48, 76, 42, 90, 62, 34, 82, 95, 56, 40, 74, 88, 46, 68, 32];
 
+const FOOD_DIARY_STORAGE_KEY = "noura-food-diary-v1";
+const SSR_FALLBACK_DATE = new Date(2026, 11, 18, 12, 0, 0);
+
+function emptyDayMeals(): Record<MealSlot, DiaryEntry[]> {
+  return { breakfast: [], lunch: [], snack: [], dinner: [] };
+}
+
 export const FoodLoggingShowcase: React.FC<{ onJumpToSpreads: () => void }> = ({
   onJumpToSpreads,
 }) => {
   const [mode, setMode] = useState<LogMode>("photo");
 
-  // ── Shared 4-Page Interactive Food Diary State ─────────────────────────
-  const [entriesByMeal, setEntriesByMeal] = useState<Record<MealSlot, DiaryEntry[]>>(() =>
-    buildInitialDiary()
-  );
+  // ── Shared Multi-Day 4-Page Interactive Food Diary State ──────────────
+  const [baseDate, setBaseDate] = useState<Date>(SSR_FALLBACK_DATE);
+  const [selectedDayOffset, setSelectedDayOffset] = useState<number>(0);
+  const [hydratedDiary, setHydratedDiary] = useState(false);
+  const [entriesByDate, setEntriesByDate] = useState<
+    Record<string, Record<MealSlot, DiaryEntry[]>>
+  >(() => ({
+    [getDayStorageKey(SSR_FALLBACK_DATE, 0)]: buildInitialDiary(),
+  }));
   const [activeMeal, setActiveMeal] = useState<MealSlot>("breakfast");
   const [flipDirection, setFlipDirection] = useState<"next" | "prev">("next");
   const [flipKey, setFlipKey] = useState(0);
+
+  useEffect(() => {
+    const today = new Date();
+    const todayKey = getDayStorageKey(today, 0);
+    setBaseDate(today);
+    try {
+      const raw = window.localStorage.getItem(FOOD_DIARY_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Record<
+          string,
+          Record<MealSlot, DiaryEntry[]>
+        >;
+        if (parsed && typeof parsed === "object") {
+          setEntriesByDate({
+            [todayKey]: buildInitialDiary(),
+            ...parsed,
+          });
+        } else {
+          setEntriesByDate({ [todayKey]: buildInitialDiary() });
+        }
+      } else {
+        setEntriesByDate({ [todayKey]: buildInitialDiary() });
+      }
+    } catch {
+      setEntriesByDate({ [todayKey]: buildInitialDiary() });
+    }
+    setHydratedDiary(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydratedDiary) return;
+    try {
+      window.localStorage.setItem(
+        FOOD_DIARY_STORAGE_KEY,
+        JSON.stringify(entriesByDate)
+      );
+    } catch {
+      // Ignore quota errors
+    }
+  }, [entriesByDate, hydratedDiary]);
+
+  const activeDayKey = useMemo(
+    () => getDayStorageKey(baseDate, selectedDayOffset),
+    [baseDate, selectedDayOffset]
+  );
+
+  const entriesByMeal = useMemo(() => {
+    if (entriesByDate[activeDayKey]) return entriesByDate[activeDayKey];
+    return selectedDayOffset === 0 ? buildInitialDiary() : emptyDayMeals();
+  }, [activeDayKey, entriesByDate, selectedDayOffset]);
 
   const handleTurnToMeal = (nextMeal: MealSlot) => {
     if (nextMeal === activeMeal) return;
@@ -174,10 +237,18 @@ export const FoodLoggingShowcase: React.FC<{ onJumpToSpreads: () => void }> = ({
   }) => {
     const uid = `${sourceMethod}-${food.id}-${Date.now()}`;
     const entry = createDiaryEntry(food, unitFa, count, grams, sourceMethod, uid);
-    setEntriesByMeal((prev) => ({
-      ...prev,
-      [meal]: [...(prev[meal] ?? []), entry],
-    }));
+    setEntriesByDate((prev) => {
+      const dayMeals =
+        prev[activeDayKey] ??
+        (selectedDayOffset === 0 ? buildInitialDiary() : emptyDayMeals());
+      return {
+        ...prev,
+        [activeDayKey]: {
+          ...dayMeals,
+          [meal]: [...(dayMeals[meal] ?? []), entry],
+        },
+      };
+    });
     handleTurnToMeal(meal);
   };
 
@@ -187,31 +258,47 @@ export const FoodLoggingShowcase: React.FC<{ onJumpToSpreads: () => void }> = ({
     nextCount: number,
     nextGrams: number
   ) => {
-    setEntriesByMeal((prev) => ({
-      ...prev,
-      [meal]: (prev[meal] ?? []).map((item) => {
-        if (item.uid !== uid) return item;
-        const catalogFood = getFoodById(item.foodId);
-        const totals = recomputeFoodTotals(catalogFood.per100g, nextGrams);
-        return {
-          ...item,
-          count: nextCount,
-          grams: nextGrams,
-          kcal: totals.kcal,
-          protein_g: totals.protein_g,
-          carb_g: totals.carb_g,
-          fat_g: totals.fat_g,
-          fiber_g: totals.fiber_g,
-        };
-      }),
-    }));
+    setEntriesByDate((prev) => {
+      const dayMeals =
+        prev[activeDayKey] ??
+        (selectedDayOffset === 0 ? buildInitialDiary() : emptyDayMeals());
+      return {
+        ...prev,
+        [activeDayKey]: {
+          ...dayMeals,
+          [meal]: (dayMeals[meal] ?? []).map((item) => {
+            if (item.uid !== uid) return item;
+            const catalogFood = getFoodById(item.foodId);
+            const totals = recomputeFoodTotals(catalogFood.per100g, nextGrams);
+            return {
+              ...item,
+              count: nextCount,
+              grams: nextGrams,
+              kcal: totals.kcal,
+              protein_g: totals.protein_g,
+              carb_g: totals.carb_g,
+              fat_g: totals.fat_g,
+              fiber_g: totals.fiber_g,
+            };
+          }),
+        },
+      };
+    });
   };
 
   const handleRemoveDiaryEntry = (meal: MealSlot, uid: string) => {
-    setEntriesByMeal((prev) => ({
-      ...prev,
-      [meal]: (prev[meal] ?? []).filter((item) => item.uid !== uid),
-    }));
+    setEntriesByDate((prev) => {
+      const dayMeals =
+        prev[activeDayKey] ??
+        (selectedDayOffset === 0 ? buildInitialDiary() : emptyDayMeals());
+      return {
+        ...prev,
+        [activeDayKey]: {
+          ...dayMeals,
+          [meal]: (dayMeals[meal] ?? []).filter((item) => item.uid !== uid),
+        },
+      };
+    });
   };
 
   // ── Voice Mode State ───────────────────────────────────────────────────
@@ -326,6 +413,8 @@ export const FoodLoggingShowcase: React.FC<{ onJumpToSpreads: () => void }> = ({
               flipDirection={flipDirection}
               flipKey={flipKey}
               entriesByMeal={entriesByMeal}
+              selectedDayOffset={selectedDayOffset}
+              onSelectDayOffset={setSelectedDayOffset}
               onSelectMeal={handleTurnToMeal}
               onUpdateEntryGrams={handleUpdateDiaryEntry}
               onRemoveEntry={handleRemoveDiaryEntry}

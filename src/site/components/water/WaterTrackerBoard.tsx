@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Droplets, RotateCcw } from "lucide-react";
 import { faNum } from "../../../lib/format";
+import { JALALI_MONTHS, faPlainDigits, gregorianToJalali } from "../cycle/cycleCalculation";
 import { DailyWaterPitcher } from "./DailyWaterPitcher";
 import { DropletBurst } from "./WaterDropletAnimation";
 import { WaterGlass } from "./WaterGlass";
@@ -12,6 +13,7 @@ import {
   WATER_GLASS_CAPACITY_ML,
   WATER_GLASS_COUNT,
   WATER_STEP_ML,
+  WaterHistoryEntry,
   clampGlassMl,
   loadPersistedWaterState,
   savePersistedWaterState,
@@ -31,6 +33,7 @@ export const WaterTrackerBoard: React.FC = () => {
   const [showCompletionBanner, setShowCompletionBanner] = useState(false);
   const [bursts, setBursts] = useState<DropletBurst[]>([]);
   const [pitcherRippling, setPitcherRippling] = useState(false);
+  const [history, setHistory] = useState<WaterHistoryEntry[]>([]);
   const [hydrated, setHydrated] = useState(false);
 
   const burstIdRef = useRef(1);
@@ -47,6 +50,7 @@ export const WaterTrackerBoard: React.FC = () => {
     );
     setGlasses(saved.glasses);
     setCelebratedThisCycle(saved.celebratedToday);
+    setHistory(saved.history);
     celebratedRef.current = saved.celebratedToday;
     prevAllFullRef.current = savedAllFull;
     if (savedAllFull) {
@@ -74,10 +78,11 @@ export const WaterTrackerBoard: React.FC = () => {
     [glasses]
   );
 
-  // Persist daily water state
+  // Persist daily water state + recorded history
   useEffect(() => {
     if (!hydrated) return;
-    savePersistedWaterState(glasses, celebratedThisCycle);
+    const nextHistory = savePersistedWaterState(glasses, celebratedThisCycle);
+    setHistory(nextHistory);
   }, [celebratedThisCycle, glasses, hydrated]);
 
   // Trigger Pitcher Overflow Celebration ONLY on transition into 2,000 ml (all 8 full)
@@ -243,6 +248,30 @@ export const WaterTrackerBoard: React.FC = () => {
           </div>
           <div className="mt-0.5 text-[11px] font-medium text-ink-2">
             امروز به اندازه کافی برای آبرسانی بدن خود وقت گذاشتید.
+          </div>
+        </div>
+      )}
+
+      {/* Real Recorded Daily Water History Strip */}
+      {history.length > 0 && (
+        <div
+          data-water-history-strip="true"
+          className="relative z-10 mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#1B7FA8]/20 bg-white/75 px-3 py-2 text-[10.5px]"
+        >
+          <span className="font-black text-[#0D424D]">سابقه روزهای ثبت‌شده:</span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {history.slice(0, 4).map((entry) => {
+              const [y, m, d] = entry.dayKey.split("-").map(Number);
+              const j = gregorianToJalali(new Date(y, (m || 1) - 1, d || 1, 12, 0, 0));
+              return (
+                <span
+                  key={entry.dayKey}
+                  className="rounded-full bg-[#1B7FA8]/10 px-2.5 py-0.5 font-extrabold text-[#0D424D] tabular-nums"
+                >
+                  {faPlainDigits(j.day)} {JALALI_MONTHS[j.month - 1]}: {faNum(entry.totalMl)} ml
+                </span>
+              );
+            })}
           </div>
         </div>
       )}

@@ -19,6 +19,7 @@ import { BuroHeroTheater } from "../components/BuroHeroTheater";
 import { CaloriePlanner } from "../components/CaloriePlanner";
 import { EditorialSpreads } from "../components/EditorialSpreads";
 import { FoodLoggingShowcase } from "../components/FoodLoggingShowcase";
+import { TRACKER_ANCHOR_TO_TAB } from "../components/HealthTrackersHub";
 import { ScrollManifesto } from "../components/ScrollManifesto";
 import { SwissCatalogAndSlider } from "../components/SwissCatalogAndSlider";
 
@@ -41,6 +42,12 @@ export const HomePage: React.FC<HomePageProps> = ({
   const [openFaq, setOpenFaq] = useState<number>(0);
 
   const jumpTo = (id: string) => {
+    if (TRACKER_ANCHOR_TO_TAB[id]) {
+      window.dispatchEvent(
+        new CustomEvent("noura:select-tracker", { detail: { targetId: id } })
+      );
+      return;
+    }
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   };

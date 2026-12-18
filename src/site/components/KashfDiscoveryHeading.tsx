@@ -3,19 +3,27 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { AnimatedContent } from "../../components/reactbits/AnimatedContent";
-import { BlurText } from "../../components/reactbits/BlurText";
 import { DiscoveryFloatingIngredients } from "./discovery/DiscoveryFloatingIngredients";
 
+interface KashfDiscoveryHeadingProps {
+  subtitle?: string;
+}
+
+const DEFAULT_SUBTITLE =
+  "ابزارهای هوشمند نورا برای انتخاب آگاهانه‌تر غذا و پیدا کردن مسیر تغذیه متناسب با شما.";
+
 /**
- * Replaces the previous Health-Dimension heading with one monumental standalone
- * Persian word «کشف» paired with an optical magnifying glass that smoothly enters
- * and scans «ک» → «ش» → «ف» in true RTL reading order.
+ * Displays the standalone Persian heading «کشف» paired with an optical magnifying
+ * glass that smoothly enters and scans «ک» → «ش» → «ف» in true RTL reading order,
+ * followed by a concise Discovery Hub introduction.
  *
  * Uses an unbroken cursive word + clipped optical lens layer so Darbareh Pro's
  * Persian letter joining (`کـشـف`) is never broken while each letter genuinely
  * magnifies inside the lens as it passes over.
  */
-export const KashfDiscoveryHeading: React.FC = () => {
+export const KashfDiscoveryHeading: React.FC<KashfDiscoveryHeadingProps> = ({
+  subtitle = DEFAULT_SUBTITLE,
+}) => {
   const [reducedMotion, setReducedMotion] = useState(false);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -206,14 +214,11 @@ export const KashfDiscoveryHeading: React.FC = () => {
         )}
       </div>
 
-      {/* Discovery Subtitle Directly Below «کشف» */}
-      <div className="relative z-10 mt-1 space-y-1.5">
-        <h3 className="font-persian text-2xl font-black leading-snug text-ink-1 sm:text-3xl lg:text-4xl">
-          <BlurText text="چی بخورم؟" delay={55} />
-        </h3>
+      {/* Discovery Hub Concise Intro Directly Below «کشف» */}
+      <div className="relative z-10 mt-2">
         <AnimatedContent distance={14} duration={500}>
-          <p className="font-persian text-sm font-bold text-ink-2 sm:text-base lg:text-lg">
-            پیشنهادی متناسب با امروز شما
+          <p className="max-w-2xl font-persian text-sm font-bold leading-relaxed text-ink-2 sm:text-base lg:text-lg">
+            {subtitle}
           </p>
         </AnimatedContent>
       </div>

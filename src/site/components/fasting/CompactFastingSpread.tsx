@@ -46,11 +46,11 @@ import {
   WellbeingCheckIn,
 } from "./fastingTypes";
 
-const FOUR_QUICK_PLANS: { id: FastingPlanId; ratio: string }[] = [
-  { id: "12:12", ratio: "۱۲:۱۲" },
-  { id: "14:10", ratio: "۱۴:۱۰" },
-  { id: "16:8", ratio: "۱۶:۸" },
-  { id: "18:6", ratio: "۱۸:۶" },
+const FOUR_QUICK_PLANS: { id: FastingPlanId; ratio: string; levelFa: string }[] = [
+  { id: "12:12", ratio: "۱۲:۱۲", levelFa: "مبتدی" },
+  { id: "14:10", ratio: "۱۴:۱۰", levelFa: "ملایم" },
+  { id: "16:8", ratio: "۱۶:۸", levelFa: "رایج‌ترین الگو" },
+  { id: "18:6", ratio: "۱۸:۶", levelFa: "پیشرفته" },
 ];
 
 const COMPACT_MOODS: { id: MoodOption; labelFa: string }[] = [
@@ -506,10 +506,21 @@ export const CompactFastingSpread: React.FC = () => {
                     borderColor: "var(--hairline)",
                   }}
                 >
-                  <div className="text-ink-3">برنامه‌ی انتخابی</div>
-                  <div className="mt-0.5 font-black text-ink-1">
-                    {faNum(effectivePlan.fastHours)} ناشتا /{" "}
-                    {faNum(effectivePlan.eatHours)} غذا
+                  <div className="flex items-center justify-between gap-1 text-ink-3">
+                    <span>برنامه‌ی انتخابی</span>
+                    <span className="rounded-full bg-[#0D424D]/10 px-1.5 py-0.5 text-[9.5px] font-black text-[#0D424D]">
+                      {FOUR_QUICK_PLANS.find((p) => p.id === effectivePlan.id)?.levelFa ??
+                        "سفارشی"}
+                    </span>
+                  </div>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-1.5 font-black text-ink-1">
+                    <span className="text-[#0D424D]">
+                      {faNum(effectivePlan.fastHours)} ناشتا
+                    </span>
+                    <span className="text-ink-4">•</span>
+                    <span className="text-[#5E7C4C]">
+                      {faNum(effectivePlan.eatHours)} پنجره غذا
+                    </span>
                   </div>
                 </div>
 

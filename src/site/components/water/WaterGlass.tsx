@@ -263,7 +263,7 @@ export const WaterGlass: React.FC<WaterGlassProps> = ({
           onClick={handleAdd}
           disabled={isFull}
           aria-label={`افزودن آب به لیوان ${faNum(index + 1)}`}
-          className="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-[#1B7FA8]/35 bg-white text-[#1B7FA8] transition hover:bg-[#1B7FA8] hover:text-white active:scale-90 disabled:cursor-not-allowed disabled:opacity-35"
+          className="inline-flex h-7 w-7 min-h-[28px] min-w-[28px] items-center justify-center rounded-lg border border-[#1B7FA8]/35 bg-white text-[#1B7FA8] transition hover:bg-[#1B7FA8] hover:text-white active:scale-90 disabled:cursor-not-allowed disabled:opacity-35"
         >
           <Plus className="h-3.5 w-3.5" />
         </button>
@@ -273,7 +273,7 @@ export const WaterGlass: React.FC<WaterGlassProps> = ({
           onClick={handleRemove}
           disabled={isEmpty}
           aria-label={`کاهش آب از لیوان ${faNum(index + 1)}`}
-          className="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-[#0D424D]/25 bg-white text-[#0D424D] transition hover:bg-[#0D424D] hover:text-white active:scale-90 disabled:cursor-not-allowed disabled:opacity-30"
+          className="inline-flex h-7 w-7 min-h-[28px] min-w-[28px] items-center justify-center rounded-lg border border-[#0D424D]/25 bg-white text-[#0D424D] transition hover:bg-[#0D424D] hover:text-white active:scale-90 disabled:cursor-not-allowed disabled:opacity-30"
         >
           <Minus className="h-3.5 w-3.5" />
         </button>

@@ -1,24 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
-import {
-  CornerDownLeft,
-  Flame,
-  Trophy,
-} from "lucide-react";
+import { Flame, Trophy } from "lucide-react";
 import { AnimatedContent } from "../../components/reactbits/AnimatedContent";
-import {
-  POINTS_SYSTEM,
-} from "../../data/nouraData";
+import { POINTS_SYSTEM } from "../../data/nouraData";
 import { faNum } from "../../lib/format";
-import { ActivityFitnessSection } from "./activity/ActivityFitnessSection";
-import { CompactFastingSpread } from "./fasting/CompactFastingSpread";
-import { CycleStandaloneSection } from "./CycleStandaloneSection";
-import { DiscoveryMealPlanner } from "./discovery/DiscoveryMealPlanner";
+import { DiscoveryHub } from "./discovery/DiscoveryHub";
 import { Dotted } from "./Dotted";
-import { KashfDiscoveryHeading } from "./KashfDiscoveryHeading";
-import { SleepStandaloneSection } from "./SleepStandaloneSection";
-import { WaterTrackerBoard } from "./water/WaterTrackerBoard";
+import { HealthTrackersHub } from "./HealthTrackersHub";
 
 /**
  * Chapter 03+ — Discovery Meal Planner, Standalone Sleep, Standalone Menstrual Cycle,
@@ -29,80 +18,27 @@ export const EditorialSpreads: React.FC = () => {
 
   return (
     <>
-      {/* ── DISCOVERY / MEAL PLANNER SECTION (IMMEDIATELY BELOW FOOD LOGGING) ── */}
+      {/* ── DISCOVERY TWO-TOOL HUB (IMMEDIATELY BELOW FOOD LOGGING) ── */}
       <section
         id="spreads"
-        aria-label="کشف و پیشنهاد غذا"
+        aria-label="کشف"
         className="scroll-mt-20 border-b pb-14 pt-6 sm:pb-20 sm:pt-8 lg:pb-22 lg:pt-10"
         style={{ borderColor: "var(--hairline)" }}
       >
-        <div className="mx-auto max-w-[1320px] space-y-6 px-4 sm:space-y-8 sm:px-6 lg:px-8">
-          <KashfDiscoveryHeading />
-          <DiscoveryMealPlanner />
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+          <DiscoveryHub />
         </div>
       </section>
 
-      {/* ── STANDALONE SLEEP SECTION («خواب») ───────────────────────────── */}
-      <SleepStandaloneSection />
+      {/* ── CLUE-INSPIRED UNIFIED HEALTH TRACKERS HUB (5 TABS) ───────────── */}
+      <HealthTrackersHub />
 
-      {/* ── STANDALONE MENSTRUAL CYCLE SECTION («چرخه قاعدگی») ─────────── */}
-      <CycleStandaloneSection />
-
-      {/* ── REMAINING WELLNESS SPREADS: FASTING, WATER & ACTIVITY ──────── */}
+      {/* ── WEEKLY LEAGUE & POINTS COMPANION CARD (PRESERVED) ───────────── */}
       <section
-        className="border-b py-14 sm:py-20 lg:py-24"
+        className="border-b py-14 sm:py-20"
         style={{ borderColor: "var(--hairline)" }}
       >
-        <div className="mx-auto max-w-[1320px] space-y-16 px-4 sm:space-y-24 sm:px-6 lg:px-8">
-          {/* ── SPREAD 3 (2-UP): COMPACT INTERACTIVE FASTING + WATER PITCHER BOARD ── */}
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-6">
-            <article id="spread-fasting" className="group flex scroll-mt-24 flex-col">
-              <CompactFastingSpread />
-
-              <div
-                className="mt-3 flex flex-wrap items-center justify-between gap-2 border-b pb-3 text-xs sm:text-sm"
-                style={{ borderColor: "var(--hairline)" }}
-              >
-                <div className="font-black text-ink-1">
-                  <span className="group-hover:hidden">روزه‌داری متناوب (فستینگ)</span>
-                  <span className="hidden items-center gap-1.5 text-teal-brand group-hover:inline-flex">
-                    <CornerDownLeft className="h-3.5 w-3.5" />
-                    تایمر زنده، برنامه‌ی سفارشی و ثبت احساس روزانه
-                  </span>
-                </div>
-                <div className="flex items-center gap-4 text-xs font-bold">
-                  <span className="text-ink-2">الگوهای ۱۲:۱۲ تا ۱۸:۶</span>
-                  <span className="text-ink-4">آماده در اپ</span>
-                </div>
-              </div>
-            </article>
-
-            <article id="spread-water" className="group relative flex scroll-mt-24 flex-col overflow-visible">
-              <WaterTrackerBoard />
-
-              <div
-                className="mt-3 flex flex-wrap items-center justify-between gap-2 border-b pb-3 text-xs sm:text-sm"
-                style={{ borderColor: "var(--hairline)" }}
-              >
-                <div className="font-black text-ink-1">
-                  <span className="group-hover:hidden">شمارش آب روزانه</span>
-                  <span className="hidden items-center gap-1.5 text-macro-fat group-hover:inline-flex">
-                    <CornerDownLeft className="h-3.5 w-3.5" />
-                    ثبت با یک لمس از منوی + با انتخاب واحد لیوان یا میلی‌لیتر
-                  </span>
-                </div>
-                <div className="flex items-center gap-4 text-xs font-bold">
-                  <span className="text-ink-2">لیوان ۲۵۰ ml</span>
-                  <span className="text-ink-4">آماده در اپ</span>
-                </div>
-              </div>
-            </article>
-          </div>
-
-          {/* ── SPREAD 4 (FULL-WIDTH): COMPLETE DAILY PHYSICAL ACTIVITY & FITNESS EXPERIENCE ─ */}
-          <ActivityFitnessSection />
-
-          {/* ── WEEKLY LEAGUE & POINTS COMPANION CARD (PRESERVED) ─────────── */}
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
           <AnimatedContent distance={24} duration={560}>
             <div
               className="overflow-hidden rounded-[1.75rem] border p-6 sm:p-8"

@@ -177,13 +177,14 @@ const CycleOrbitalMark: React.FC = () => (
  * Standalone full-width Menstrual Cycle («چرخه قاعدگی») section grounded in
  * NouraFlutterApp (`lib/data/cycle.dart`, `lib/data/cycle_journal.dart`, `lib/screens/cycle/cycle_reference_page.dart`).
  */
-export const CycleStandaloneSection: React.FC = () => {
-  const [today, setToday] = useState<JalaliDateValue>(SSR_FALLBACK_TODAY);
-  useEffect(() => {
-    setToday(gregorianToJalali(new Date()));
-  }, []);
+const CYCLE_SESSION_KEY = "noura-cycle-session-v1";
 
-  // Optional and enabled only through explicit user choice
+export const CycleStandaloneSection: React.FC<{ embedded?: boolean }> = ({
+  embedded = false,
+}) => {
+  const [today, setToday] = useState<JalaliDateValue>(SSR_FALLBACK_TODAY);
+
+  // Optional and enabled only through explicit user choice (ephemeral sessionStorage matching allowBackup=false)
   const [isEnabled, setIsEnabled] = useState(false);
 
   // User-recorded cycle inputs (no hardcoded predictions)
@@ -193,6 +194,61 @@ export const CycleStandaloneSection: React.FC = () => {
   const [bleedingIntensity, setBleedingIntensity] =
     useState<BleedingIntensity>("متوسط");
   const [symptoms, setSymptoms] = useState<CycleSymptom[]>([]);
+  const [cycleView, setCycleView] = useState<"wheel" | "calendar">("wheel");
+  const [sessionHydrated, setSessionHydrated] = useState(false);
+
+  useEffect(() => {
+    setToday(gregorianToJalali(new Date()));
+    try {
+      const raw = window.sessionStorage.getItem(CYCLE_SESSION_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as {
+          isEnabled?: boolean;
+          prevStartDate?: JalaliDateValue | null;
+          startDate?: JalaliDateValue | null;
+          endDate?: JalaliDateValue | null;
+          bleedingIntensity?: BleedingIntensity;
+          symptoms?: CycleSymptom[];
+        };
+        if (parsed.isEnabled !== undefined) setIsEnabled(Boolean(parsed.isEnabled));
+        if (parsed.prevStartDate) setPrevStartDate(parsed.prevStartDate);
+        if (parsed.startDate) setStartDate(parsed.startDate);
+        if (parsed.endDate) setEndDate(parsed.endDate);
+        if (parsed.bleedingIntensity) setBleedingIntensity(parsed.bleedingIntensity);
+        if (Array.isArray(parsed.symptoms)) setSymptoms(parsed.symptoms);
+      }
+    } catch {
+      // Ignore storage error
+    }
+    setSessionHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!sessionHydrated) return;
+    try {
+      window.sessionStorage.setItem(
+        CYCLE_SESSION_KEY,
+        JSON.stringify({
+          isEnabled,
+          prevStartDate,
+          startDate,
+          endDate,
+          bleedingIntensity,
+          symptoms,
+        })
+      );
+    } catch {
+      // Ignore
+    }
+  }, [
+    bleedingIntensity,
+    endDate,
+    isEnabled,
+    prevStartDate,
+    sessionHydrated,
+    startDate,
+    symptoms,
+  ]);
 
   // Phase inspected in the educational panel
   const [selectedPhase, setSelectedPhase] = useState<CyclePhaseId>("menstrual");
@@ -241,23 +297,21 @@ export const CycleStandaloneSection: React.FC = () => {
     setStartDate(null);
     setEndDate(null);
     setSymptoms([]);
+    try {
+      window.sessionStorage.removeItem(CYCLE_SESSION_KEY);
+    } catch {
+      // Ignore
+    }
   };
 
   const inspectedGuide = CYCLE_PHASE_GUIDES[selectedPhase];
 
-  return (
-    <section
-      id="spread-cycle"
-      aria-label="چرخه قاعدگی در نورا"
-      className="scroll-mt-24 border-b py-16 sm:py-24 lg:py-28"
-      style={{ borderColor: "var(--hairline)" }}
-    >
-      <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
-        <AnimatedContent distance={24} duration={560}>
-          <GlareHover
-            glareColor="rgba(184, 59, 104, 0.1)"
-            className="rounded-[2.25rem]"
-          >
+  const content = (
+    <AnimatedContent distance={24} duration={560}>
+      <GlareHover
+        glareColor="rgba(184, 59, 104, 0.1)"
+        className="rounded-[2.25rem]"
+      >
             <div
               className="overflow-hidden rounded-[2.25rem] border p-6 sm:p-10 lg:p-14"
               style={{
@@ -294,6 +348,45 @@ export const CycleStandaloneSection: React.FC = () => {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">
+                  <div
+                    role="tablist"
+                    aria-label="نمای چرخه یا تقویم"
+                    className="inline-flex rounded-full border p-0.5 text-[11px]"
+                    style={{
+                      background: "var(--surface-page)",
+                      borderColor: "rgba(184, 59, 104, 0.24)",
+                    }}
+                  >
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={cycleView === "wheel"}
+                      data-cycle-view-tab="wheel"
+                      onClick={() => setCycleView("wheel")}
+                      className={`rounded-full px-3 py-1 font-extrabold transition ${
+                        cycleView === "wheel"
+                          ? "bg-[#9C3058] text-white"
+                          : "text-ink-2 hover:text-[#9C3058]"
+                      }`}
+                    >
+                      چرخه
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={cycleView === "calendar"}
+                      data-cycle-view-tab="calendar"
+                      onClick={() => setCycleView("calendar")}
+                      className={`rounded-full px-3 py-1 font-extrabold transition ${
+                        cycleView === "calendar"
+                          ? "bg-[#9C3058] text-white"
+                          : "text-ink-2 hover:text-[#9C3058]"
+                      }`}
+                    >
+                      تقویم و روند
+                    </button>
+                  </div>
+
                   <button
                     type="button"
                     onClick={() =>
@@ -451,13 +544,90 @@ export const CycleStandaloneSection: React.FC = () => {
 
               {/* ── 3 & 5. LARGE 4-PHASE VISUALIZATION + INTERACTIVE PHASE PANEL ── */}
               <div className="mt-8 grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
-                {/* Right (RTL Start — 5 cols): Large 4-Phase Circular Visualization */}
+                {/* Right (RTL Start — 5 cols): Large 4-Phase Circular Visualization or Cycle Calendar Strip */}
                 <div className="lg:col-span-5">
-                  <CycleFourPhaseWheel
-                    calc={calc}
-                    selectedPhase={selectedPhase}
-                    onSelectPhase={setSelectedPhase}
-                  />
+                  {cycleView === "wheel" ? (
+                    <CycleFourPhaseWheel
+                      calc={calc}
+                      selectedPhase={selectedPhase}
+                      onSelectPhase={setSelectedPhase}
+                    />
+                  ) : (
+                    <div
+                      data-cycle-calendar-panel="true"
+                      className="space-y-4 rounded-[1.75rem] border p-5"
+                      style={{
+                        background: "var(--surface-card-solid)",
+                        borderColor: "rgba(184, 59, 104, 0.24)",
+                      }}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-persian text-sm font-black text-ink-1">
+                          نمای روزهای چرخه ({faNum(calc.cycleLength)} روز)
+                        </span>
+                        <div className="flex items-center gap-2 text-[10px] font-bold">
+                          <span className="inline-flex items-center gap-1 text-[#9C3058]">
+                            <span className="h-2 w-2 rounded-full bg-[#9C3058]" />
+                            ثبت‌شده
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-[#9C3058]">
+                            <span className="h-2 w-2 rounded-full border border-dashed border-[#9C3058]" />
+                            برآورد
+                          </span>
+                        </div>
+                      </div>
+
+                      {calc.hasData ? (
+                        <>
+                          <div className="grid grid-cols-7 gap-1.5 text-center text-[11px]">
+                            {Array.from(
+                              { length: Math.min(35, Math.max(28, calc.cycleLength)) },
+                              (_, idx) => idx + 1
+                            ).map((dayNum) => {
+                              const recordedLen = calc.measuredBleedingDays ?? 5;
+                              const isRecordedPeriod = dayNum <= recordedLen;
+                              const isCurrentDay = calc.cycleDay === dayNum;
+                              const isEstimatedNext =
+                                dayNum >= calc.cycleLength - 1;
+                              return (
+                                <div
+                                  key={dayNum}
+                                  className={`flex h-9 items-center justify-center rounded-xl font-black tabular-nums transition ${
+                                    isRecordedPeriod
+                                      ? "bg-[#9C3058] text-white"
+                                      : isEstimatedNext
+                                      ? "border border-dashed border-[#9C3058] text-[#9C3058]"
+                                      : "bg-ink-1/[0.04] text-ink-2"
+                                  } ${
+                                    isCurrentDay ? "ring-2 ring-[#0D424D] ring-offset-1" : ""
+                                  }`}
+                                >
+                                  {faNum(dayNum)}
+                                </div>
+                              );
+                            })}
+                          </div>
+                          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FFF4E9]/80 px-3 py-2 text-[11px] font-bold text-ink-2">
+                            <span>
+                              دوره خونریزی ثبت‌شده:{" "}
+                              {faNum(calc.measuredBleedingDays ?? 5)} روز
+                            </span>
+                            <span>
+                              {calc.hasMeasuredCycleLength
+                                ? `طول چرخه واقعی: ${faNum(calc.cycleLength)} روز`
+                                : "برآورد مبنا: ۲۸ روز"}
+                            </span>
+                          </div>
+                        </>
+                      ) : (
+                        <p className="rounded-xl border border-dashed p-5 text-center text-xs leading-6 text-ink-3" style={{ borderColor: "var(--hairline)" }}>
+                          پس از فعال‌سازی و ثبت تاریخ شروع قاعدگی، روزهای ثبت‌شده و
+                          برآورد قاعدگی بعدی (به‌صورت کاملاً تفکیک‌شده) در این تقویم
+                          نمایش داده می‌شوند.
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {/* Left (RTL End — 7 cols): Interactive Phase Educational Details */}
@@ -725,6 +895,25 @@ export const CycleStandaloneSection: React.FC = () => {
             </div>
           </GlareHover>
         </AnimatedContent>
+  );
+
+  if (embedded) {
+    return (
+      <div id="spread-cycle" aria-label="چرخه قاعدگی در نورا" className="scroll-mt-28">
+        {content}
+      </div>
+    );
+  }
+
+  return (
+    <section
+      id="spread-cycle"
+      aria-label="چرخه قاعدگی در نورا"
+      className="scroll-mt-24 border-b py-16 sm:py-24 lg:py-28"
+      style={{ borderColor: "var(--hairline)" }}
+    >
+      <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+        {content}
       </div>
     </section>
   );
