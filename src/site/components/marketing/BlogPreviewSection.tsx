@@ -27,10 +27,10 @@ export const BlogPreviewSection: React.FC = () => {
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <div className="text-xs font-extrabold tracking-wide text-[#0D424D]">
-            مجله و آموزش سلامت
+            یادگیری سریع و کاربردی
           </div>
           <h2 className="mt-3 text-[clamp(1.75rem,3.5vw,2.6rem)] font-black leading-tight text-[#1D1A18]">
-            مطلب‌های کوتاه، علمی و کاربردی
+            دانستنی‌های کوتاه
           </h2>
           <p className="mt-3 text-sm leading-7 text-[#1D1A18]/68">
             برگرفته از درس‌های ۲ دقیقه‌ای بخش «کشف» در اپلیکیشن نورا.

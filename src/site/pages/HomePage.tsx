@@ -10,6 +10,7 @@ import { FeaturesShowcaseSection } from "../components/marketing/FeaturesShowcas
 import { HowItWorksSection } from "../components/marketing/HowItWorksSection";
 import { IntroNoraSection } from "../components/marketing/IntroNoraSection";
 import { MarketingHero } from "../components/marketing/MarketingHero";
+import { ScientificArticlesSection } from "../components/marketing/ScientificArticlesSection";
 import { WhyNoraSection } from "../components/marketing/WhyNoraSection";
 
 interface HomePageProps {
@@ -42,6 +43,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       <WhyNoraSection />
       <FaqSection />
       <BlogPreviewSection />
+      <ScientificArticlesSection />
       <DownloadCtaSection
         onNavigate={onNavigate}
         onOpenDownload={onOpenDownload}
