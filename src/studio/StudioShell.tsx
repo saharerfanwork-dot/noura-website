@@ -33,8 +33,10 @@ import { DEVICE_PRESETS, getBreakpointBadge } from "./devices";
 
 const PAGES: { id: PageId; label: string; faLabel: string }[] = [
   { id: "home", label: "Home", faLabel: "خانه" },
+  { id: "try-now", label: "Try Now", faLabel: "شروع کنید" },
   { id: "features", label: "Features", faLabel: "امکانات" },
   { id: "science", label: "Science & Diets", faLabel: "علم و تغذیه" },
+  { id: "league", label: "League", faLabel: "لیگ" },
   { id: "privacy", label: "Privacy & FAQ", faLabel: "حریم خصوصی" },
   { id: "download", label: "Download", faLabel: "دریافت" },
 ];

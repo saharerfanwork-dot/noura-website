@@ -153,11 +153,33 @@ export const DiscoveryHub: React.FC = () => {
       }
     };
 
+    const onOpenToolEvent = (event: Event) => {
+      const custom = event as CustomEvent<{ mode?: "diet" | "what-to-eat" }>;
+      const mode = custom.detail?.mode;
+      if (!mode) return;
+      const nextView: DiscoveryViewState =
+        mode === "what-to-eat"
+          ? { mode: "what-to-eat" }
+          : { mode: "diet", dietId: null };
+      setView(nextView);
+      const nextHash = viewToHash(nextView);
+      if (window.location.hash !== nextHash) {
+        window.history.pushState({ discoveryStep: mode }, "", nextHash);
+      }
+      window.requestAnimationFrame(() => {
+        document
+          .getElementById("spreads")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    };
+
     window.addEventListener("popstate", syncFromHash);
     window.addEventListener("hashchange", syncFromHash);
+    window.addEventListener("noura:open-discovery-tool", onOpenToolEvent);
     return () => {
       window.removeEventListener("popstate", syncFromHash);
       window.removeEventListener("hashchange", syncFromHash);
+      window.removeEventListener("noura:open-discovery-tool", onOpenToolEvent);
     };
   }, []);
 

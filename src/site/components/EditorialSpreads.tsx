@@ -1,20 +1,41 @@
 "use client";
 
-import React, { useState } from "react";
-import { Flame, Trophy } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { ArrowLeft, Trophy } from "lucide-react";
 import { AnimatedContent } from "../../components/reactbits/AnimatedContent";
-import { POINTS_SYSTEM } from "../../data/nouraData";
 import { faNum } from "../../lib/format";
+import { PageId } from "../../types/wireframe";
 import { DiscoveryHub } from "./discovery/DiscoveryHub";
-import { Dotted } from "./Dotted";
 import { HealthTrackersHub } from "./HealthTrackersHub";
+import { computeLocalLeagueSnapshot } from "./league/pointsStore";
+
+interface EditorialSpreadsProps {
+  onNavigate?: (page: PageId) => void;
+}
 
 /**
- * Chapter 03+ — Discovery Meal Planner, Standalone Sleep, Standalone Menstrual Cycle,
- * followed by Fasting, Water & Activity/League spreads.
+ * Chapter 03+ — Discovery Two-Tool Hub, Clue-Inspired Health Trackers Hub (5 tabs),
+ * followed by a compact, clean entry point into the dedicated League & Points page.
  */
-export const EditorialSpreads: React.FC = () => {
-  const [anonLeague, setAnonLeague] = useState(false);
+export const EditorialSpreads: React.FC<EditorialSpreadsProps> = ({
+  onNavigate,
+}) => {
+  const [todayPoints, setTodayPoints] = useState(0);
+
+  useEffect(() => {
+    const sync = () => {
+      setTodayPoints(computeLocalLeagueSnapshot().todayEarned);
+    };
+    sync();
+    window.addEventListener("noura:points-updated", sync);
+    window.addEventListener("noura:water-updated", sync);
+    window.addEventListener("noura:activity-updated", sync);
+    return () => {
+      window.removeEventListener("noura:points-updated", sync);
+      window.removeEventListener("noura:water-updated", sync);
+      window.removeEventListener("noura:activity-updated", sync);
+    };
+  }, []);
 
   return (
     <>
@@ -33,72 +54,52 @@ export const EditorialSpreads: React.FC = () => {
       {/* ── CLUE-INSPIRED UNIFIED HEALTH TRACKERS HUB (5 TABS) ───────────── */}
       <HealthTrackersHub />
 
-      {/* ── WEEKLY LEAGUE & POINTS COMPANION CARD (PRESERVED) ───────────── */}
+      {/* ── COMPACT LEAGUE ENTRY BANNER LINKING TO DEDICATED LEAGUE PAGE ─── */}
       <section
-        className="border-b py-14 sm:py-20"
+        aria-label="امتیازها و لیگ هفتگی نورا"
+        className="border-b py-10 sm:py-12"
         style={{ borderColor: "var(--hairline)" }}
       >
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
-          <AnimatedContent distance={24} duration={560}>
+          <AnimatedContent distance={18} duration={480}>
             <div
-              className="overflow-hidden rounded-[1.75rem] border p-6 sm:p-8"
+              data-home-league-entry="true"
+              className="flex flex-col items-start justify-between gap-5 rounded-[1.75rem] border p-5 sm:flex-row sm:items-center sm:p-7"
               style={{
-                background: "var(--surface-page)",
+                background: "var(--surface-card-solid)",
                 borderColor: "var(--hairline-strong)",
+                boxShadow: "var(--shadow-card)",
               }}
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
-                <span className="inline-flex items-center gap-1.5 text-amber-brand">
-                  <Trophy className="h-4 w-4" />
-                  امتیاز، ۵ سطح و لیگ هفتگی ۲۰ نفره
+              <div className="flex items-start gap-4">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FE8B03]/12 text-[#D97706]">
+                  <Trophy className="h-6 w-6" />
                 </span>
-                <label className="flex cursor-pointer items-center gap-1.5 font-bold text-ink-2">
-                  <input
-                    type="checkbox"
-                    checked={anonLeague}
-                    onChange={(e) => setAnonLeague(e.target.checked)}
-                    className="accent-[#0D424D]"
-                  />
-                  <span>حالت ناشناس («کاربر نورا»)</span>
-                </label>
-              </div>
-
-              <div className="mt-4 divide-y" style={{ borderColor: "var(--hairline)" }}>
-                {POINTS_SYSTEM.sampleLeague.slice(0, 4).map((m) => (
-                  <div
-                    key={m.rank}
-                    className={`flex items-center justify-between py-2.5 text-xs ${
-                      m.me ? "font-black text-teal-brand" : "font-bold text-ink-2"
-                    }`}
-                    style={{ borderColor: "var(--hairline)" }}
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="w-5 tabular-nums text-ink-4">۰{faNum(m.rank)}</span>
-                      <span>{m.me && anonLeague ? "کاربر نورا (شما)" : m.name}</span>
-                      <span className="hidden text-[11px] font-medium text-ink-4 sm:inline">
-                        {m.prize}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-4 tabular-nums">
-                      <span className="inline-flex items-center gap-1 text-[11px] text-amber-brand">
-                        <Flame className="h-3 w-3" />
-                        {faNum(m.streak)} روز
-                      </span>
-                      <span className="font-black text-ink-1">{faNum(m.points)}</span>
-                    </div>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-persian text-lg font-black text-ink-1 sm:text-xl">
+                      امتیازها، ۵ سطح و لیگ هفتگی نورا
+                    </h3>
+                    <span className="rounded-full bg-[#0D424D]/10 px-2.5 py-0.5 text-[11px] font-black tabular-nums text-[#0D424D]">
+                      امتیاز امروز شما: {faNum(todayPoints)} از ۱۳۰
+                    </span>
                   </div>
-                ))}
+                  <p className="mt-1 text-xs leading-6 text-ink-3 sm:text-sm">
+                    از ثبت وعده‌ها، آب، ورزش و فستینگ امتیاز بگیرید، سطحتان را
+                    بالا ببرید و امتیازها را به بلیت نورا پرو تبدیل کنید.
+                  </p>
+                </div>
               </div>
 
-              <div className="mt-4 text-[11.5px] font-bold text-ink-3">
-                <Dotted
-                  parts={[
-                    "حداکثر ۱۳۰ امتیاز روزانه",
-                    "بدون جریمه‌ی منفی",
-                    "تبدیل امتیاز به بلیت نورا پرو یا نجات استمرار",
-                  ]}
-                />
-              </div>
+              <button
+                type="button"
+                data-open-league-page="true"
+                onClick={() => onNavigate?.("league")}
+                className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#0D424D] px-5 py-3 text-xs font-black text-white shadow-sm transition hover:bg-[#FE8B03]"
+              >
+                <span>مشاهده‌ی لیگ و جایزه‌ها</span>
+                <ArrowLeft className="h-4 w-4" />
+              </button>
             </div>
           </AnimatedContent>
         </div>

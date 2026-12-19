@@ -155,18 +155,22 @@ export const DailyNutritionSummary: React.FC<DailyNutritionSummaryProps> = ({
   const selectedWeekdayIdx = getPersianWeekdayIndex(selectedDateObj);
 
   // Real activity calories burned for selected day (future days strictly 0, never double-counted)
+  const selectedDateKey = getDayStorageKey(baseDate, selectedDayOffset);
   const burnedKcal = useMemo(() => {
     if (selectedDayOffset > 0) return 0;
     const seenIds = new Set<string>();
     let total = 0;
     for (const w of workouts) {
-      if (w.dayIndex !== selectedWeekdayIdx) continue;
+      const matchesDate = w.dateKey
+        ? w.dateKey === selectedDateKey
+        : w.dayIndex === selectedWeekdayIdx;
+      if (!matchesDate) continue;
       if (seenIds.has(w.id)) continue;
       seenIds.add(w.id);
       total += workoutDisplayKcal(w);
     }
     return Math.round(total);
-  }, [selectedDayOffset, selectedWeekdayIdx, workouts]);
+  }, [selectedDateKey, selectedDayOffset, selectedWeekdayIdx, workouts]);
 
   // Exact Nora calculation: Remaining = Target − Consumed + Burned
   const consumedKcal = Math.max(0, Math.round(dailyTotals.kcal));

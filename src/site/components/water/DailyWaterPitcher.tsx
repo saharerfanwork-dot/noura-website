@@ -2,11 +2,13 @@
 
 import React, { useId } from "react";
 import { faNum } from "../../../lib/format";
-import { WATER_DAILY_GOAL_ML } from "./waterState";
+import { WATER_DAILY_GOAL_ML, WaterUnit } from "./waterState";
 import { DropletBurst } from "./WaterDropletAnimation";
 
 interface DailyWaterPitcherProps {
   totalMl: number;
+  goalMl?: number;
+  unit?: WaterUnit;
   bursts: DropletBurst[];
   rippling: boolean;
   overflowing: boolean;
@@ -31,6 +33,8 @@ const CASCADE_DROPS = [
  */
 export const DailyWaterPitcher: React.FC<DailyWaterPitcherProps> = ({
   totalMl,
+  goalMl = WATER_DAILY_GOAL_ML,
+  unit = "glass",
   bursts,
   rippling,
   overflowing,
@@ -39,9 +43,12 @@ export const DailyWaterPitcher: React.FC<DailyWaterPitcherProps> = ({
   const clipId = `pitcher-clip-${uid}`;
   const gradId = `pitcher-liquid-${uid}`;
 
-  const ratio = Math.max(0, Math.min(1, totalMl / WATER_DAILY_GOAL_ML));
+  const safeGoal = Math.max(1000, goalMl);
+  const ratio = Math.max(0, Math.min(1, totalMl / safeGoal));
   const percent = Math.round(ratio * 100);
-  const remainingMl = Math.max(0, WATER_DAILY_GOAL_ML - totalMl);
+  const remainingMl = Math.max(0, safeGoal - totalMl);
+  const goalGlasses = Math.round((safeGoal / 250) * 10) / 10;
+  const totalGlasses = Math.round((totalMl / 250) * 10) / 10;
 
   // Inside pitcher viewBox (0 0 180 180):
   // Rim opening y = 34, pitcher floor y = 158 -> liquid rises from y=158 up to y=32 when full/overflowing
@@ -49,11 +56,11 @@ export const DailyWaterPitcher: React.FC<DailyWaterPitcherProps> = ({
 
   return (
     <div
-      className="relative flex flex-col items-center gap-4 rounded-2xl border border-[#1B7FA8]/20 bg-white/75 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
+      className="relative flex flex-col items-center gap-4 rounded-2xl border border-[#1B7FA8]/20 bg-white/80 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
       role="progressbar"
       aria-label="پارچ آب روزانه"
       aria-valuemin={0}
-      aria-valuemax={WATER_DAILY_GOAL_ML}
+      aria-valuemax={safeGoal}
       aria-valuenow={totalMl}
     >
       {/* ── TRANSPARENT WATER PITCHER SILHOUETTE ───────────────────────── */}
@@ -296,20 +303,31 @@ export const DailyWaterPitcher: React.FC<DailyWaterPitcherProps> = ({
         </div>
 
         <div className="font-persian text-2xl font-black tabular-nums text-[#1D1A18]">
-          {faNum(totalMl)}{" "}
-          <span className="text-sm font-bold text-ink-3">
-            از {faNum(WATER_DAILY_GOAL_ML)} میلی‌لیتر
-          </span>
+          {unit === "glass" ? (
+            <>
+              {faNum(totalGlasses)}{" "}
+              <span className="text-sm font-bold text-ink-3">
+                از {faNum(goalGlasses)} لیوان ({faNum(totalMl)} ml)
+              </span>
+            </>
+          ) : (
+            <>
+              {faNum(totalMl)}{" "}
+              <span className="text-sm font-bold text-ink-3">
+                از {faNum(safeGoal)} میلی‌لیتر
+              </span>
+            </>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-bold text-ink-2 sm:justify-start">
           <span className="rounded-lg bg-[#1B7FA8]/8 px-2.5 py-1 text-[#0D424D]">
             {remainingMl > 0
               ? `باقیمانده تا هدف: ${faNum(remainingMl)} میلی‌لیتر`
-              : "هدف ۲٬۰۰۰ میلی‌لیتر تکمیل شد"}
+              : `هدف ${faNum(safeGoal)} میلی‌لیتر تکمیل شد`}
           </span>
           <span className="rounded-lg bg-[#FFF4E9] px-2.5 py-1 text-[#1D1A18]">
-            {faNum(Math.round((totalMl / 250) * 10) / 10)} از ۸ لیوان
+            {faNum(totalGlasses)} از {faNum(goalGlasses)} لیوان
           </span>
         </div>
       </div>

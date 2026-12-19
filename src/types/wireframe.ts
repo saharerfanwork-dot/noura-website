@@ -1,4 +1,4 @@
-export type PageId = "home" | "features" | "science" | "privacy" | "download";
+export type PageId = "home" | "try-now" | "features" | "science" | "league" | "privacy" | "download";
 
 export type ThemeMode = "light" | "dark";
 

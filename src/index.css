@@ -792,6 +792,11 @@ body {
   .noura-swim-glide,
   .noura-lift-motion,
   .noura-yoga-breathe,
+  .noura-row-pull,
+  .noura-box-punch,
+  .noura-climb-step,
+  .noura-meditate-breathe,
+  .noura-sleep-glow,
   .noura-tab-panel-enter {
     animation: none !important;
     transform: none !important;
@@ -1366,4 +1371,47 @@ body {
 }
 .noura-tabs-scroll::-webkit-scrollbar {
   display: none;
+}
+
+/* ── Additional Sport Line-Art Keyframes & Calm Sleep Glow ─────────────── */
+@keyframes nouraRowPull {
+  0%, 100% { transform: translateX(2px); }
+  50% { transform: translateX(-3px); }
+}
+.noura-row-pull {
+  animation: nouraRowPull 1400ms ease-in-out infinite;
+}
+
+@keyframes nouraBoxPunch {
+  0%, 100% { transform: translateX(0); }
+  40% { transform: translateX(4px); }
+}
+.noura-box-punch {
+  animation: nouraBoxPunch 850ms cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes nouraClimbStep {
+  0%, 100% { transform: translateY(1.5px); }
+  50% { transform: translateY(-2.5px); }
+}
+.noura-climb-step {
+  animation: nouraClimbStep 1250ms ease-in-out infinite;
+}
+
+@keyframes nouraMeditateBreathe {
+  0%, 100% { transform: scale(0.97); opacity: 0.88; }
+  50% { transform: scale(1.04); opacity: 1; }
+}
+.noura-meditate-breathe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nouraMeditateBreathe 4.2s ease-in-out infinite;
+}
+
+@keyframes nouraSleepGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.14); }
+  50% { box-shadow: 0 0 18px 3px rgba(96, 165, 250, 0.25); }
+}
+.noura-sleep-glow {
+  animation: nouraSleepGlow 4.5s ease-in-out infinite;
 }

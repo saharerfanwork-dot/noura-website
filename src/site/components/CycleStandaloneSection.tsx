@@ -5,141 +5,65 @@ import {
   AlertCircle,
   Calendar,
   Check,
+  ChevronLeft,
+  ChevronRight,
+  Droplets,
+  Heart,
   Info,
   Lock,
+  Minus,
+  Pencil,
+  Plus,
   Power,
-  RotateCcw,
+  Settings,
   ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 import { AnimatedContent } from "../../components/reactbits/AnimatedContent";
+import { FadeContent } from "../../components/reactbits/FadeContent";
 import { GlareHover } from "../../components/reactbits/GlareHover";
 import { faNum } from "../../lib/format";
-import { CycleFourPhaseWheel } from "./cycle/CycleFourPhaseWheel";
+import { CycleCalendarTab } from "./cycle/CycleCalendarTab";
 import {
-  CYCLE_PHASE_GUIDES,
-  CyclePhaseId,
-  JalaliDateValue,
-  JALALI_MONTHS,
-  addDaysToJalali,
-  calculateCycleState,
-  faPlainDigits,
-  formatJalali,
-  gregorianToJalali,
-  jalaliMonthMaxDay,
-} from "./cycle/cycleCalculation";
+  CycleEntryModal,
+  CyclePeriodModal,
+  CycleSettingsPanel,
+  JalaliKeySelect,
+} from "./cycle/CycleEditors";
+import { CycleReferenceWheel } from "./cycle/CycleReferenceWheel";
+import { CycleReportsTab } from "./cycle/CycleReportsTab";
+import { CYCLE_PHASE_GUIDES, CyclePhaseId } from "./cycle/cycleCalculation";
+import {
+  CYCLE_CATEGORY_MAP,
+  CycleCategoryId,
+  CycleDocument,
+  CycleJournalEntry,
+  EMPTY_ENTRY,
+  FLOW_NAMES,
+  FlowLevel,
+  JournalPeriod,
+  clearCycleDoc,
+  defaultCycleDoc,
+  deleteJournalPeriod,
+  getJournalForecast,
+  getJournalPeriods,
+  getObservedBleedingDays,
+  isCycleEntryEmpty,
+  readCycleDoc,
+  saveFlowBatch,
+  saveJournalEntry,
+  saveJournalPeriod,
+  writeCycleDoc,
+} from "./cycle/cycleStore";
+import {
+  SSR_TODAY_KEY,
+  addDaysToKey,
+  formatJalaliFull,
+  formatJalaliShort,
+  localDateKey,
+} from "./wellness/jalaliCalendar";
 
-type BleedingIntensity = "لکه‌بینی" | "سبک" | "متوسط" | "شدید";
-type CycleSymptom = "گرفتگی" | "تورم" | "میگرن هورمونی" | "هوس شیرینی";
-
-const BLEEDING_OPTIONS: BleedingIntensity[] = ["لکه‌بینی", "سبک", "متوسط", "شدید"];
-const SYMPTOM_OPTIONS: CycleSymptom[] = [
-  "گرفتگی",
-  "تورم",
-  "میگرن هورمونی",
-  "هوس شیرینی",
-];
-
-// Deterministic SSR fallback matching 2026-12-14 -> 23 Azar 1405; updated on client mount
-const SSR_FALLBACK_TODAY: JalaliDateValue = { year: 1405, month: 9, day: 23 };
-
-const JalaliDatePicker: React.FC<{
-  label: string;
-  value: JalaliDateValue | null;
-  onChange: (next: JalaliDateValue) => void;
-  defaultBase: JalaliDateValue;
-}> = ({ label, value, onChange, defaultBase }) => {
-  const current = value ?? defaultBase;
-  const maxDay = jalaliMonthMaxDay(current.month);
-
-  return (
-    <div className="space-y-1.5">
-      <div className="flex items-center justify-between text-xs font-extrabold text-ink-2">
-        <span>{label}</span>
-        {value ? (
-          <span className="text-[11px] font-bold text-[#9C3058]">
-            {formatJalali(value)}
-          </span>
-        ) : (
-          <span className="text-[11px] font-medium text-ink-4">ثبت نشده</span>
-        )}
-      </div>
-      <div className="grid grid-cols-3 gap-2">
-        <select
-          aria-label={`${label} - روز`}
-          value={value ? value.day : ""}
-          onChange={(e) => {
-            const d = Number(e.target.value) || current.day;
-            onChange({ ...current, day: Math.min(d, maxDay) });
-          }}
-          className="rounded-xl border px-2.5 py-2 text-xs font-bold text-ink-1 focus:border-[#B83B68] focus:outline-none"
-          style={{
-            background: "var(--surface-page)",
-            borderColor: "var(--hairline-strong)",
-          }}
-        >
-          <option value="" disabled>
-            روز
-          </option>
-          {Array.from({ length: maxDay }, (_, i) => i + 1).map((d) => (
-            <option key={d} value={d}>
-              {faNum(d)}
-            </option>
-          ))}
-        </select>
-
-        <select
-          aria-label={`${label} - ماه`}
-          value={value ? value.month : ""}
-          onChange={(e) => {
-            const m = Number(e.target.value) || current.month;
-            onChange({
-              ...current,
-              month: m,
-              day: Math.min(current.day, jalaliMonthMaxDay(m)),
-            });
-          }}
-          className="rounded-xl border px-2.5 py-2 text-xs font-bold text-ink-1 focus:border-[#B83B68] focus:outline-none"
-          style={{
-            background: "var(--surface-page)",
-            borderColor: "var(--hairline-strong)",
-          }}
-        >
-          <option value="" disabled>
-            ماه
-          </option>
-          {JALALI_MONTHS.map((name, idx) => (
-            <option key={name} value={idx + 1}>
-              {name}
-            </option>
-          ))}
-        </select>
-
-        <select
-          aria-label={`${label} - سال`}
-          value={value ? value.year : ""}
-          onChange={(e) => {
-            const y = Number(e.target.value) || current.year;
-            onChange({ ...current, year: y });
-          }}
-          className="rounded-xl border px-2.5 py-2 text-xs font-bold text-ink-1 focus:border-[#B83B68] focus:outline-none"
-          style={{
-            background: "var(--surface-page)",
-            borderColor: "var(--hairline-strong)",
-          }}
-        >
-          <option value="" disabled>
-            سال
-          </option>
-          {[1404, 1405, 1406].map((y) => (
-            <option key={y} value={y}>
-              {faPlainDigits(y)}
-            </option>
-          ))}
-        </select>
-      </div>
-    </div>
-  );
-};
+type CycleTabId = "overview" | "calendar" | "reports" | "settings";
 
 const CycleOrbitalMark: React.FC = () => (
   <div
@@ -174,747 +98,1045 @@ const CycleOrbitalMark: React.FC = () => (
 );
 
 /**
- * Standalone full-width Menstrual Cycle («چرخه قاعدگی») section grounded in
- * NouraFlutterApp (`lib/data/cycle.dart`, `lib/data/cycle_journal.dart`, `lib/screens/cycle/cycle_reference_page.dart`).
+ * Complete Menstrual Cycle («چرخه قاعدگی») section faithfully mirroring
+ * `NouraFlutterApp` (`lib/data/cycle.dart`, `lib/data/cycle_journal.dart`, `lib/screens/cycle/cycle_reference_page.dart`).
  */
-const CYCLE_SESSION_KEY = "noura-cycle-session-v1";
-
 export const CycleStandaloneSection: React.FC<{ embedded?: boolean }> = ({
   embedded = false,
 }) => {
-  const [today, setToday] = useState<JalaliDateValue>(SSR_FALLBACK_TODAY);
+  const [todayKey, setTodayKey] = useState(SSR_TODAY_KEY);
+  const [selectedKey, setSelectedKey] = useState(SSR_TODAY_KEY);
+  const [doc, setDoc] = useState<CycleDocument>(() => defaultCycleDoc());
+  const [hydrated, setHydrated] = useState(false);
 
-  // Optional and enabled only through explicit user choice (ephemeral sessionStorage matching allowBackup=false)
-  const [isEnabled, setIsEnabled] = useState(false);
+  const [tab, setTab] = useState<CycleTabId>("overview");
+  const [selectedPhase, setSelectedPhase] = useState<CyclePhaseId>("menstrual");
+  const [basisOpen, setBasisOpen] = useState(false);
 
-  // User-recorded cycle inputs (no hardcoded predictions)
-  const [prevStartDate, setPrevStartDate] = useState<JalaliDateValue | null>(null);
-  const [startDate, setStartDate] = useState<JalaliDateValue | null>(null);
-  const [endDate, setEndDate] = useState<JalaliDateValue | null>(null);
-  const [bleedingIntensity, setBleedingIntensity] =
-    useState<BleedingIntensity>("متوسط");
-  const [symptoms, setSymptoms] = useState<CycleSymptom[]>([]);
-  const [cycleView, setCycleView] = useState<"wheel" | "calendar">("wheel");
-  const [sessionHydrated, setSessionHydrated] = useState(false);
+  // Onboarding state matching `CycleSetup` in `cycle_reference_page.dart`
+  const [setupStep, setSetupStep] = useState<0 | 1 | 2>(0);
+  const [setupPredict, setSetupPredict] = useState(true);
+  const [setupHasLastStart, setSetupHasLastStart] = useState(true);
+  const [setupLastStartKey, setSetupLastStartKey] = useState(() =>
+    addDaysToKey(SSR_TODAY_KEY, -12)
+  );
+  const [setupCycleLen, setSetupCycleLen] = useState(28);
+  const [setupPeriodLen, setSetupPeriodLen] = useState(5);
+  const [setupError, setSetupError] = useState<string | null>(null);
 
+  // Active modals
+  const [periodModal, setPeriodModal] = useState<{
+    open: boolean;
+    editing: JournalPeriod | null;
+  }>({ open: false, editing: null });
+  const [entryModalDateKey, setEntryModalDateKey] = useState<string | null>(null);
+
+  // Hydrate client date and device-local storage safely after mount (prevents SSR #423)
   useEffect(() => {
-    setToday(gregorianToJalali(new Date()));
-    try {
-      const raw = window.sessionStorage.getItem(CYCLE_SESSION_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as {
-          isEnabled?: boolean;
-          prevStartDate?: JalaliDateValue | null;
-          startDate?: JalaliDateValue | null;
-          endDate?: JalaliDateValue | null;
-          bleedingIntensity?: BleedingIntensity;
-          symptoms?: CycleSymptom[];
-        };
-        if (parsed.isEnabled !== undefined) setIsEnabled(Boolean(parsed.isEnabled));
-        if (parsed.prevStartDate) setPrevStartDate(parsed.prevStartDate);
-        if (parsed.startDate) setStartDate(parsed.startDate);
-        if (parsed.endDate) setEndDate(parsed.endDate);
-        if (parsed.bleedingIntensity) setBleedingIntensity(parsed.bleedingIntensity);
-        if (Array.isArray(parsed.symptoms)) setSymptoms(parsed.symptoms);
-      }
-    } catch {
-      // Ignore storage error
-    }
-    setSessionHydrated(true);
+    const liveToday = localDateKey(new Date());
+    setTodayKey(liveToday);
+    setSelectedKey(liveToday);
+    setSetupLastStartKey(addDaysToKey(liveToday, -12));
+    setDoc(readCycleDoc());
+    setHydrated(true);
   }, []);
 
-  useEffect(() => {
-    if (!sessionHydrated) return;
-    try {
-      window.sessionStorage.setItem(
-        CYCLE_SESSION_KEY,
-        JSON.stringify({
-          isEnabled,
-          prevStartDate,
-          startDate,
-          endDate,
-          bleedingIntensity,
-          symptoms,
-        })
-      );
-    } catch {
-      // Ignore
+  const updateDoc = (next: CycleDocument) => {
+    setDoc(next);
+    if (hydrated) {
+      writeCycleDoc(next);
     }
-  }, [
-    bleedingIntensity,
-    endDate,
-    isEnabled,
-    prevStartDate,
-    sessionHydrated,
-    startDate,
-    symptoms,
-  ]);
+  };
 
-  // Phase inspected in the educational panel
-  const [selectedPhase, setSelectedPhase] = useState<CyclePhaseId>("menstrual");
-
-  const calc = useMemo(
-    () =>
-      calculateCycleState({
-        enabled: isEnabled,
-        startDate,
-        endDate,
-        prevStartDate,
-        today,
-      }),
-    [endDate, isEnabled, prevStartDate, startDate, today]
+  const forecast = useMemo(
+    () => getJournalForecast(doc, selectedKey, todayKey),
+    [doc, selectedKey, todayKey]
   );
 
-  // Synchronize selected phase when user records or updates dates
+  // Keep inspected 4-phase guide aligned when forecast updates
   useEffect(() => {
-    if (calc.hasData && calc.highlightPhase) {
-      setSelectedPhase(calc.highlightPhase);
+    if (forecast?.highlightPhase) {
+      setSelectedPhase(forecast.highlightPhase);
     }
-  }, [calc.hasData, calc.highlightPhase]);
+  }, [forecast?.highlightPhase]);
 
-  const toggleSymptom = (item: CycleSymptom) => {
-    setSymptoms((prev) =>
-      prev.includes(item) ? prev.filter((s) => s !== item) : [...prev, item]
-    );
-  };
+  const observedDays = useMemo(() => getObservedBleedingDays(doc), [doc]);
+  const pastAnchors = useMemo(
+    () => doc.starts.filter((s) => s <= selectedKey),
+    [doc.starts, selectedKey]
+  );
+  const currentAnchorKey =
+    forecast?.anchorKey ??
+    (pastAnchors.length > 0 ? pastAnchors[pastAnchors.length - 1] : null);
 
-  // Sample loader anchored dynamically to today's Jalali date (never hardcoded)
-  const handleLoadSampleDates = () => {
-    const sampleStart = addDaysToJalali(today, -7); // Day 8 of cycle (Follicular)
-    const sampleEnd = addDaysToJalali(sampleStart, 4); // 5-day period
-    const samplePrev = addDaysToJalali(sampleStart, -28);
-    setIsEnabled(true);
-    setPrevStartDate(samplePrev);
-    setStartDate(sampleStart);
-    setEndDate(sampleEnd);
-    setBleedingIntensity("متوسط");
-    setSymptoms(["گرفتگی", "هوس شیرینی"]);
-  };
+  const selectedEntry = doc.days[selectedKey] ?? EMPTY_ENTRY;
+  const isToday = selectedKey === todayKey;
+  const isFuture = selectedKey > todayKey;
 
-  const handleTurnOffAndClear = () => {
-    setIsEnabled(false);
-    setPrevStartDate(null);
-    setStartDate(null);
-    setEndDate(null);
-    setSymptoms([]);
-    try {
-      window.sessionStorage.removeItem(CYCLE_SESSION_KEY);
-    } catch {
-      // Ignore
+  // Onboarding finish handler
+  const handleCompleteSetup = () => {
+    setSetupError(null);
+    let next = defaultCycleDoc();
+    next = {
+      ...next,
+      cycleLen: setupCycleLen,
+      periodLen: setupPeriodLen,
+      preferences: {
+        ...next.preferences,
+        started: true,
+        predictions: setupPredict && setupHasLastStart,
+      },
+    };
+
+    if (setupPredict && setupHasLastStart) {
+      const res = saveJournalPeriod({
+        doc: next,
+        start: setupLastStartKey,
+        end: null,
+        todayKey,
+      });
+      if (res.error) {
+        setSetupError(res.error);
+        return;
+      }
+      next = res.doc;
     }
+
+    updateDoc(next);
+    setSetupStep(0);
+    setTab("overview");
   };
 
-  const inspectedGuide = CYCLE_PHASE_GUIDES[selectedPhase];
+  const handleSavePeriod = (params: {
+    start: string;
+    end: string | null;
+    replaces: string | null;
+    excluded: boolean;
+  }): string | null => {
+    const res = saveJournalPeriod({
+      doc,
+      start: params.start,
+      end: params.end,
+      replaces: params.replaces,
+      excluded: params.excluded,
+      todayKey,
+    });
+    if (res.error) return res.error;
+    updateDoc(res.doc);
+    return null;
+  };
+
+  const handleDeletePeriod = (start: string) => {
+    updateDoc(deleteJournalPeriod(doc, start));
+  };
+
+  const handleSaveEntry = (dateKey: string, entry: CycleJournalEntry): string | null => {
+    const res = saveJournalEntry({ doc, dateKey, entry, todayKey });
+    if (res.error) return res.error;
+    updateDoc(res.doc);
+    return null;
+  };
+
+  const handleSaveFlowBatch = (changes: Record<string, FlowLevel | null>): string | null => {
+    const res = saveFlowBatch({ doc, changes, todayKey });
+    if (res.error) return res.error;
+    updateDoc(res.doc);
+    return null;
+  };
+
+  const handleDeactivateAll = () => {
+    const cleared = clearCycleDoc();
+    setDoc(cleared);
+    setTab("overview");
+    setSetupStep(0);
+  };
+
+  // Current period editing helper for the main CTA
+  const latestPeriod = useMemo(() => {
+    const periods = getJournalPeriods(doc).filter((p) => p.start <= selectedKey);
+    return periods.length > 0 ? periods[periods.length - 1] : null;
+  }, [doc, selectedKey]);
+
+  const surenessText = useMemo(() => {
+    if (!forecast) return "";
+    if (forecast.variable) {
+      return "طول چرخه‌های ثبت‌شده‌ی شما بیش از ۷ روز با هم فرق دارد؛ تاریخ‌ها ممکن است چند روز جابه‌جا شوند.";
+    }
+    if (forecast.samples >= 2) {
+      return `برآورد بر پایه‌ی میانگین ${faNum(forecast.samples)} چرخه‌ی ثبت‌شده‌ی شما (${faNum(forecast.length)} روز) است.`;
+    }
+    return "برآورد بر پایه‌ی طول چرخه‌ای است که وارد کرده‌اید؛ با ثبت قاعدگی‌های بعدی دقیق‌تر می‌شود.";
+  }, [forecast]);
 
   const content = (
     <AnimatedContent distance={24} duration={560}>
-      <GlareHover
-        glareColor="rgba(184, 59, 104, 0.1)"
-        className="rounded-[2.25rem]"
-      >
-            <div
-              className="overflow-hidden rounded-[2.25rem] border p-6 sm:p-10 lg:p-14"
-              style={{
-                background:
-                  "linear-gradient(155deg, var(--surface-card-solid) 0%, rgba(184, 59, 104, 0.045) 55%, rgba(13, 66, 77, 0.04) 100%)",
-                borderColor: "rgba(184, 59, 104, 0.24)",
-              }}
-            >
-              {/* ── 1. MENSTRUAL CYCLE TRACKER HEADING + OPT-IN CONTROL ──────── */}
-              <div
-                className="flex flex-wrap items-center justify-between gap-5 border-b pb-7"
-                style={{ borderColor: "var(--hairline)" }}
-              >
-                <div className="flex items-center gap-4">
-                  <CycleOrbitalMark />
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold text-[#9C3058]">
-                      <span className="inline-flex items-center gap-1.5">
-                        <Calendar className="h-3.5 w-3.5" />
-                        اختیاری و کاملاً محرمانه
-                      </span>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-dashed border-[#9C3058]/35 px-2.5 py-0.5 text-[11px]">
-                        <Lock className="h-3 w-3" />
-                        allowBackup=false • بدون ارسال ابری
-                      </span>
-                    </div>
-                    <h2
-                      dir="ltr"
-                      className="mt-1 text-left font-sans text-3xl font-black tracking-tight text-ink-1 sm:text-4xl lg:text-[2.65rem]"
-                    >
-                      Menstrual Cycle Tracker
-                    </h2>
-                  </div>
+      <GlareHover glareColor="rgba(219, 39, 119, 0.1)" className="rounded-[2.25rem]">
+        <div
+          data-cycle-pink-card="true"
+          className="overflow-hidden rounded-[2.25rem] border p-5 sm:p-8 lg:p-10"
+          style={{
+            background:
+              "linear-gradient(155deg, rgba(255, 251, 253, 0.97) 0%, rgba(252, 228, 238, 0.72) 55%, rgba(246, 206, 223, 0.52) 100%)",
+            borderColor: "rgba(184, 59, 104, 0.3)",
+          }}
+        >
+          {/* ── Top Header Row ── */}
+          <div
+            className="flex flex-wrap items-center justify-between gap-4 border-b pb-6"
+            style={{ borderColor: "var(--hairline)" }}
+          >
+            <div className="flex items-center gap-3.5">
+              <CycleOrbitalMark />
+              <div>
+                <div className="text-xs font-extrabold text-[#9C3058]">
+                  پایش چرخه (اختیاری و محرمانه)
                 </div>
+                <h3 className="font-persian text-2xl font-black text-ink-1 sm:text-3xl">
+                  پایش چرخه‌ی قاعدگی
+                </h3>
+              </div>
+            </div>
 
-                <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-persian text-xs font-extrabold"
+                style={{
+                  background: "var(--surface-page)",
+                  borderColor: "rgba(184, 59, 104, 0.28)",
+                  color: "#9C3058",
+                }}
+              >
+                <Lock className="h-3.5 w-3.5" />
+                <span>فقط روی دستگاه شما</span>
+              </span>
+
+              {doc.preferences.started && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setTab((prev) => (prev === "settings" ? "overview" : "settings"))
+                  }
+                  aria-label="تنظیمات چرخه"
+                  data-cycle-tab="settings"
+                  className="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-persian text-xs font-extrabold transition-colors"
+                  style={{
+                    background: tab === "settings" ? "#B83B68" : "var(--surface-page)",
+                    borderColor:
+                      tab === "settings" ? "#B83B68" : "var(--hairline-strong)",
+                    color: tab === "settings" ? "#FFFFFF" : "var(--ink-1)",
+                  }}
+                >
+                  <Settings className="h-3.5 w-3.5" />
+                  <span>تنظیمات</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* ── NOT ACTIVATED: FAITHFUL 3-STEP OPT-IN ONBOARDING (`CycleSetup`) ── */}
+          {!doc.preferences.started ? (
+            <div className="mt-8 space-y-6" data-cycle-setup="true">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="rounded-full bg-[#B83B68]/10 px-3 py-1 font-persian text-xs font-black text-[#9C3058]">
+                  گام {faNum(setupStep + 1)} از ۳
+                </span>
+                <div className="flex items-center gap-1.5">
+                  {[0, 1, 2].map((s) => (
+                    <span
+                      key={s}
+                      className="h-1.5 w-7 rounded-full transition-colors"
+                      style={{
+                        background:
+                          s <= setupStep ? "#B83B68" : "rgba(184, 59, 104, 0.18)",
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {setupStep === 0 && (
+                <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+                  <div className="space-y-4 lg:col-span-7">
+                    <h4 className="font-persian text-2xl font-black text-ink-1 sm:text-3xl">
+                      چرخه‌ی خود را بهتر بشناسید
+                    </h4>
+                    <p className="font-persian text-sm font-medium leading-relaxed text-ink-2 sm:text-base">
+                      روزهای قاعدگی و تجربه‌های روزانه را ثبت کنید، تقویم فارسی را مرور کنید و روند طول چرخه‌ها را ببینید. هیچ داده‌ای پیش‌فرض فرض نمی‌شود؛ تنها در صورت انتخاب شما فعال می‌شود.
+                    </p>
+                    <div
+                      className="flex items-start gap-3 rounded-2xl border p-4"
+                      style={{
+                        background: "var(--surface-page)",
+                        borderColor: "var(--hairline-strong)",
+                      }}
+                    >
+                      <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#0D424D]" />
+                      <p className="font-persian text-xs font-semibold leading-relaxed text-ink-2">
+                        ثبت‌ها فقط در حافظه‌ی همین دستگاه می‌مانند و به سرویس‌های هوش مصنوعی فرستاده نمی‌شوند. هر زمان می‌توانید موقتاً متوقف یا کاملاً حذف کنید.
+                      </p>
+                    </div>
+                  </div>
+
                   <div
-                    role="tablist"
-                    aria-label="نمای چرخه یا تقویم"
-                    className="inline-flex rounded-full border p-0.5 text-[11px]"
+                    className="flex flex-col items-stretch justify-center gap-3 rounded-[1.75rem] border p-6 lg:col-span-5"
                     style={{
                       background: "var(--surface-page)",
-                      borderColor: "rgba(184, 59, 104, 0.24)",
+                      borderColor: "var(--hairline-strong)",
                     }}
                   >
                     <button
                       type="button"
-                      role="tab"
-                      aria-selected={cycleView === "wheel"}
-                      data-cycle-view-tab="wheel"
-                      onClick={() => setCycleView("wheel")}
-                      className={`rounded-full px-3 py-1 font-extrabold transition ${
-                        cycleView === "wheel"
-                          ? "bg-[#9C3058] text-white"
-                          : "text-ink-2 hover:text-[#9C3058]"
-                      }`}
+                      onClick={() => setSetupStep(1)}
+                      data-cycle-activate-btn="true"
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-[#B83B68] px-6 py-3.5 font-persian text-sm font-black text-white shadow-sm hover:opacity-95"
                     >
-                      چرخه
+                      <Power className="h-4 w-4" />
+                      <span>شروع تنظیمات و فعال‌سازی</span>
                     </button>
                     <button
                       type="button"
-                      role="tab"
-                      aria-selected={cycleView === "calendar"}
-                      data-cycle-view-tab="calendar"
-                      onClick={() => setCycleView("calendar")}
-                      className={`rounded-full px-3 py-1 font-extrabold transition ${
-                        cycleView === "calendar"
-                          ? "bg-[#9C3058] text-white"
-                          : "text-ink-2 hover:text-[#9C3058]"
-                      }`}
+                      onClick={() => {
+                        setSetupPredict(true);
+                        setSetupHasLastStart(true);
+                        setSetupLastStartKey(addDaysToKey(todayKey, -12));
+                        setSetupCycleLen(28);
+                        setSetupPeriodLen(5);
+                        // Immediately activate with last period 12 days ago
+                        const next = saveJournalPeriod({
+                          doc: {
+                            ...defaultCycleDoc(),
+                            cycleLen: 28,
+                            periodLen: 5,
+                            preferences: {
+                              ...defaultCycleDoc().preferences,
+                              started: true,
+                              predictions: true,
+                            },
+                          },
+                          start: addDaysToKey(todayKey, -12),
+                          end: addDaysToKey(todayKey, -8),
+                          todayKey,
+                        });
+                        updateDoc(next.doc);
+                      }}
+                      data-cycle-quick-start="true"
+                      className="rounded-full border px-5 py-2.5 font-persian text-xs font-extrabold text-[#9C3058] hover:bg-[#B83B68]/5"
+                      style={{ borderColor: "rgba(184, 59, 104, 0.35)" }}
                     >
-                      تقویم و روند
+                      شروع سریع با اطلاعات چرخه‌ی فعلی
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {setupStep === 1 && (
+                <div className="space-y-5">
+                  <h4 className="font-persian text-xl font-black text-ink-1">
+                    می‌خواهید چطور پیگیری کنید؟
+                  </h4>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <button
+                      type="button"
+                      onClick={() => setSetupPredict(true)}
+                      data-cycle-mode="predict"
+                      className="rounded-2xl border p-5 text-right transition-all"
+                      style={{
+                        background: setupPredict
+                          ? "rgba(184, 59, 104, 0.1)"
+                          : "var(--surface-page)",
+                        borderColor: setupPredict ? "#B83B68" : "var(--hairline-strong)",
+                      }}
+                    >
+                      <span className="block font-persian text-sm font-black text-ink-1">
+                        قاعدگی همراه با پیش‌بینی
+                      </span>
+                      <span className="mt-1.5 block font-persian text-xs font-medium leading-relaxed text-ink-2">
+                        برآورد تاریخ قاعدگی بعدی و مراحل چرخه روی دایره و تقویم نمایش داده می‌شود.
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setSetupPredict(false)}
+                      data-cycle-mode="journal-only"
+                      className="rounded-2xl border p-5 text-right transition-all"
+                      style={{
+                        background: !setupPredict
+                          ? "rgba(184, 59, 104, 0.1)"
+                          : "var(--surface-page)",
+                        borderColor: !setupPredict ? "#B83B68" : "var(--hairline-strong)",
+                      }}
+                    >
+                      <span className="block font-persian text-sm font-black text-ink-1">
+                        فقط دفتر روزانه؛ بدون پیش‌بینی
+                      </span>
+                      <span className="mt-1.5 block font-persian text-xs font-medium leading-relaxed text-ink-2">
+                        اگر تاریخ شروع را نمی‌دانید یا فقط ثبت تجربه‌ها و علائم روزانه را می‌خواهید.
+                      </span>
                     </button>
                   </div>
 
+                  <div className="flex items-center justify-between pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setSetupStep(0)}
+                      className="rounded-full px-4 py-2 font-persian text-xs font-bold text-ink-3"
+                    >
+                      مرحله‌ی قبل
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSetupStep(2)}
+                      className="rounded-full bg-[#B83B68] px-6 py-2.5 font-persian text-xs font-black text-white"
+                    >
+                      ادامه
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {setupStep === 2 && (
+                <div className="space-y-5">
+                  <h4 className="font-persian text-xl font-black text-ink-1">
+                    از اطلاعاتی که می‌دانید شروع کنیم
+                  </h4>
+
+                  <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                    <div
+                      className="space-y-4 rounded-2xl border p-5"
+                      style={{
+                        background: "var(--surface-page)",
+                        borderColor: "var(--hairline-strong)",
+                      }}
+                    >
+                      <label className="flex cursor-pointer items-center justify-between gap-2">
+                        <span className="font-persian text-xs font-black text-ink-1">
+                          تاریخ شروع آخرین قاعدگی را می‌دانم
+                        </span>
+                        <input
+                          type="checkbox"
+                          checked={setupHasLastStart}
+                          onChange={(e) => setSetupHasLastStart(e.target.checked)}
+                          className="h-4 w-4 accent-[#B83B68]"
+                        />
+                      </label>
+
+                      {setupHasLastStart && (
+                        <JalaliKeySelect
+                          label="شروع آخرین قاعدگی"
+                          valueKey={setupLastStartKey}
+                          onChangeKey={(k) => {
+                            setSetupLastStartKey(k);
+                            setSetupError(null);
+                          }}
+                          testIdPrefix="setup-start"
+                        />
+                      )}
+                    </div>
+
+                    <div
+                      className="space-y-4 rounded-2xl border p-5"
+                      style={{
+                        background: "var(--surface-page)",
+                        borderColor: "var(--hairline-strong)",
+                      }}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-persian text-xs font-black text-ink-1">
+                          طول معمول چرخه
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSetupCycleLen((v) => Math.max(15, v - 1))
+                            }
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border"
+                            style={{ borderColor: "var(--hairline-strong)" }}
+                          >
+                            <Minus className="h-3.5 w-3.5" />
+                          </button>
+                          <span className="w-16 text-center font-persian text-xs font-black">
+                            {faNum(setupCycleLen)} روز
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSetupCycleLen((v) => Math.min(90, v + 1))
+                            }
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border"
+                            style={{ borderColor: "var(--hairline-strong)" }}
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between">
+                        <span className="font-persian text-xs font-black text-ink-1">
+                          طول معمول قاعدگی
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSetupPeriodLen((v) => Math.max(1, v - 1))
+                            }
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border"
+                            style={{ borderColor: "var(--hairline-strong)" }}
+                          >
+                            <Minus className="h-3.5 w-3.5" />
+                          </button>
+                          <span className="w-16 text-center font-persian text-xs font-black">
+                            {faNum(setupPeriodLen)} روز
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSetupPeriodLen((v) => Math.min(15, v + 1))
+                            }
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border"
+                            style={{ borderColor: "var(--hairline-strong)" }}
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {setupError && (
+                    <p className="rounded-xl bg-[#B83B68]/10 px-3 py-2 font-persian text-xs font-bold text-[#9C3058]">
+                      {setupError}
+                    </p>
+                  )}
+
+                  <div className="flex items-center justify-between pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setSetupStep(1)}
+                      className="rounded-full px-4 py-2 font-persian text-xs font-bold text-ink-3"
+                    >
+                      مرحله‌ی قبل
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleCompleteSetup}
+                      data-cycle-finish-setup="true"
+                      className="inline-flex items-center gap-2 rounded-full bg-[#B83B68] px-6 py-2.5 font-persian text-xs font-black text-white"
+                    >
+                      <Check className="h-4 w-4" />
+                      <span>شروع پیگیری</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            /* ── ACTIVE TRACKER VIEW (exact 3 tabs + Settings mirroring Android app) ── */
+            <div className="mt-6 space-y-6" data-cycle-active="true">
+              {/* Paused Banner */}
+              {doc.preferences.paused && (
+                <div
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4"
+                  style={{
+                    background: "rgba(184, 59, 104, 0.08)",
+                    borderColor: "rgba(184, 59, 104, 0.25)",
+                  }}
+                >
+                  <div>
+                    <span className="block font-persian text-xs font-black text-[#9C3058]">
+                      پیگیری موقتاً متوقف است
+                    </span>
+                    <span className="font-persian text-[11px] font-medium text-ink-2">
+                      ثبت‌های قبلی شما محفوظ‌اند؛ پیش‌بینی‌ها غیرفعال شده‌اند.
+                    </span>
+                  </div>
                   <button
                     type="button"
                     onClick={() =>
-                      isEnabled ? handleTurnOffAndClear() : setIsEnabled(true)
+                      updateDoc({
+                        ...doc,
+                        preferences: { ...doc.preferences, paused: false },
+                      })
                     }
-                    className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-black transition ${
-                      isEnabled
-                        ? "border border-[#9C3058]/35 bg-[#9C3058]/10 text-[#9C3058] hover:bg-[#9C3058]/15"
-                        : "bg-[#9C3058] text-white shadow-sm hover:opacity-95"
-                    }`}
+                    className="rounded-full bg-[#B83B68] px-4 py-1.5 font-persian text-xs font-black text-white"
                   >
-                    <Power className="h-3.5 w-3.5" />
-                    {isEnabled
-                      ? "خاموش کردن و پاک‌سازی موقت"
-                      : "فعال‌سازی پایش چرخه"}
+                    ادامه‌ی پیگیری
                   </button>
                 </div>
-              </div>
+              )}
 
-              {/* ── 2. CURRENT PHASE STATUS BANNER ────────────────────────────── */}
-              <div
-                className="mt-7 rounded-[1.75rem] border p-5 sm:p-6"
-                style={{
-                  background: "var(--surface-page)",
-                  borderColor: "rgba(184, 59, 104, 0.24)",
-                }}
-              >
-                {calc.hasData && !calc.startInFuture && calc.currentPhase ? (
-                  <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-                    <div className="space-y-1.5">
-                      <div className="text-xs font-extrabold text-[#9C3058]">
-                        وضعیت فعلی چرخه (برآورد تقویمی از داده‌های شما)
-                      </div>
-                      <div className="font-persian text-xl font-black text-ink-1 sm:text-2xl">
-                        {calc.currentPhase === "late"
-                          ? "قاعدگی بعدی هنوز ثبت نشده است."
-                          : `شما اکنون در فاز ${
-                              CYCLE_PHASE_GUIDES[calc.currentPhase].label
-                            } هستید.`}
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2 pt-1 text-xs font-bold text-ink-2">
-                        <span className="rounded-full bg-ink-1/[0.06] px-3 py-1 text-ink-1">
-                          روز {faNum(calc.cycleDay!)} چرخه
-                        </span>
-                        {calc.daysUntilOvulation !== null && (
-                          <span className="rounded-full bg-[#FE8B03]/12 px-3 py-1 text-[#B85D00]">
-                            تا تخمک‌گذاری تخمینی: {faNum(calc.daysUntilOvulation)} روز
-                          </span>
-                        )}
-                        {calc.currentPhase === "late" && (
-                          <span className="rounded-full bg-[#9C3058]/12 px-3 py-1 text-[#9C3058]">
-                            {faNum(calc.lateDays)} روز پس از تاریخ برآوردی
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* 4. NEXT PERIOD PREDICTION CONNECTED TO STATUS */}
-                    {calc.nextPeriodDate && (
-                      <div
-                        className="rounded-2xl border px-5 py-3.5 text-right"
+              {/* Primary 3-Tab Segmented Navigation (چرخه / تقویم / گزارش) */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div
+                  className="inline-flex rounded-full border p-1"
+                  style={{
+                    background: "var(--surface-page)",
+                    borderColor: "var(--hairline-strong)",
+                  }}
+                  role="tablist"
+                  aria-label="بخش‌های پایش چرخه"
+                >
+                  {(
+                    [
+                      ["overview", "چرخه"],
+                      ["calendar", "تقویم"],
+                      ["reports", "گزارش"],
+                    ] as [CycleTabId, string][]
+                  ).map(([id, label]) => {
+                    const active = tab === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        data-cycle-tab={id}
+                        onClick={() => setTab(id)}
+                        className="rounded-full px-5 py-2 font-persian text-xs font-black transition-colors sm:text-sm"
                         style={{
-                          background: "var(--surface-card-solid)",
-                          borderColor: "rgba(184, 59, 104, 0.28)",
+                          background: active ? "rgba(184, 59, 104, 0.14)" : "transparent",
+                          color: active ? "#9C3058" : "var(--ink-2)",
                         }}
                       >
-                        <div className="text-[11px] font-extrabold text-[#9C3058]">
-                          پیش‌بینی تاریخ پریود بعدی
-                        </div>
-                        <div className="mt-1 font-persian text-xl font-black text-ink-1">
-                          {formatJalali(calc.nextPeriodDate)}
-                        </div>
-                        <div className="mt-0.5 text-[11px] text-ink-3">
-                          {calc.daysUntilNextPeriod !== null &&
-                          calc.daysUntilNextPeriod > 0
-                            ? `حدود ${faNum(calc.daysUntilNextPeriod)} روز مانده • `
-                            : ""}
-                          {calc.hasMeasuredCycleLength
-                            ? `طول چرخه: ${faNum(calc.cycleLength)} روز`
-                            : "برآورد با میانگین ۲۸ روز"}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                    <div className="space-y-1">
-                      <div className="text-xs font-extrabold text-[#9C3058]">
-                        پیش‌بینی تاریخ پریود بعدی و فاز فعلی
-                      </div>
-                      <div className="font-persian text-lg font-black text-ink-1 sm:text-xl">
-                        برای نمایش فاز فعلی و تاریخ تخمینی، تاریخ قاعدگی خود را ثبت کنید
-                      </div>
-                      <p className="text-xs leading-6 text-ink-3">
-                        این بخش به‌صورت اختیاری فعال می‌شود و بدون ثبت تاریخ، فاز یا تاریخ
-                        تخمک‌گذاری فرضی نمایش نمی‌دهد. ثبت چرخه‌های بیشتر دقت برآورد را بهتر
-                        می‌کند.
-                      </p>
-                    </div>
-                    <div className="flex shrink-0 flex-wrap gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setIsEnabled(true)}
-                        className="rounded-xl bg-[#9C3058] px-4 py-2.5 text-xs font-black text-white transition hover:opacity-95"
-                      >
-                        فعال‌سازی و ثبت تاریخ
+                        {label}
                       </button>
-                      <button
-                        type="button"
-                        onClick={handleLoadSampleDates}
-                        className="rounded-xl border border-[#9C3058]/35 px-4 py-2.5 text-xs font-extrabold text-[#9C3058] transition hover:bg-[#9C3058]/8"
-                      >
-                        مشاهده با تاریخ نمونه
-                      </button>
-                    </div>
-                  </div>
-                )}
+                    );
+                  })}
+                </div>
 
-                {/* Clinical / Validation Advisories */}
-                {calc.startInFuture && (
-                  <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 text-xs font-bold text-ink-1">
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-                    <span>
-                      تاریخ شروع خونریزی نمی‌تواند در آینده باشد؛ لطفاً تاریخ گذشته یا امروز
-                      را انتخاب کنید.
+                {/* Date Navigator */}
+                {tab !== "reports" && tab !== "settings" && (
+                  <div
+                    className="flex items-center gap-1.5 rounded-full border px-2 py-1"
+                    style={{
+                      background: "var(--surface-page)",
+                      borderColor: "var(--hairline-strong)",
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setSelectedKey((k) => addDaysToKey(k, -1))}
+                      aria-label="روز قبل"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-full text-ink-2 hover:bg-black/[0.04]"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                    <span className="px-2 font-persian text-xs font-extrabold text-ink-1">
+                      {formatJalaliFull(selectedKey)}
                     </span>
-                  </div>
-                )}
-                {calc.endBeforeStart && (
-                  <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 text-xs font-bold text-ink-1">
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-                    <span>تاریخ پایان خونریزی نمی‌تواند پیش از تاریخ شروع آن باشد.</span>
-                  </div>
-                )}
-                {calc.cycleOutOfRange && (
-                  <div className="mt-4 flex items-start gap-2 rounded-xl border border-[#9C3058]/35 bg-[#9C3058]/10 px-3.5 py-2.5 text-xs leading-6 text-ink-1">
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#9C3058]" />
-                    <span>
-                      فاصله ثبت‌شده بین دو چرخه ({faNum(calc.cycleLength)} روز) خارج از بازه
-                      مرجع FIGO (۲۴ تا ۳۸ روز) است. در صورت تکرار چرخه‌های کوتاه‌تر از ۲۱
-                      روز یا طولانی‌تر از ۳۸ روز، ارزیابی تخصصی توسط پزشک توصیه می‌شود.
-                    </span>
-                  </div>
-                )}
-                {calc.bleedingTooLong && (
-                  <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#9C3058]/35 bg-[#9C3058]/10 px-3.5 py-2.5 text-xs leading-6 text-ink-1">
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#9C3058]" />
-                    <span>
-                      مدت خونریزی ثبت‌شده ({faNum(calc.measuredBleedingDays!)} روز) بیش از ۸
-                      روز است؛ مشورت با متخصص زنان برای بررسی دقیق‌تر توصیه می‌شود.
-                    </span>
+                    {!isToday && (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedKey(todayKey)}
+                        className="rounded-full bg-[#B83B68]/10 px-2.5 py-0.5 font-persian text-[11px] font-black text-[#B83B68]"
+                      >
+                        امروز
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedKey((k) => addDaysToKey(k, 1))}
+                      aria-label="روز بعد"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-full text-ink-2 hover:bg-black/[0.04]"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
                   </div>
                 )}
               </div>
 
-              {/* ── 3 & 5. LARGE 4-PHASE VISUALIZATION + INTERACTIVE PHASE PANEL ── */}
-              <div className="mt-8 grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
-                {/* Right (RTL Start — 5 cols): Large 4-Phase Circular Visualization or Cycle Calendar Strip */}
-                <div className="lg:col-span-5">
-                  {cycleView === "wheel" ? (
-                    <CycleFourPhaseWheel
-                      calc={calc}
-                      selectedPhase={selectedPhase}
-                      onSelectPhase={setSelectedPhase}
-                    />
-                  ) : (
+              {/* ── TAB 1: چرخه (OVERVIEW) ── */}
+              <FadeContent key={tab} duration={360}>
+              {tab === "overview" && (
+                <div className="space-y-6" data-cycle-tab-view="overview">
+                  {/* Top Summary Strip + Segmented Wheel */}
+                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                    {/* Left KPI Overview & Next Period Forecast */}
                     <div
-                      data-cycle-calendar-panel="true"
-                      className="space-y-4 rounded-[1.75rem] border p-5"
+                      className="flex flex-col justify-between space-y-5 rounded-[1.75rem] border p-5 sm:p-6 lg:col-span-5"
                       style={{
-                        background: "var(--surface-card-solid)",
-                        borderColor: "rgba(184, 59, 104, 0.24)",
+                        background: "var(--surface-page)",
+                        borderColor: "var(--hairline-strong)",
                       }}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-persian text-sm font-black text-ink-1">
-                          نمای روزهای چرخه ({faNum(calc.cycleLength)} روز)
-                        </span>
-                        <div className="flex items-center gap-2 text-[10px] font-bold">
-                          <span className="inline-flex items-center gap-1 text-[#9C3058]">
-                            <span className="h-2 w-2 rounded-full bg-[#9C3058]" />
-                            ثبت‌شده
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-persian text-sm font-black text-ink-1">
+                            وضعیت چرخه‌ی شما
                           </span>
-                          <span className="inline-flex items-center gap-1 text-[#9C3058]">
-                            <span className="h-2 w-2 rounded-full border border-dashed border-[#9C3058]" />
-                            برآورد
-                          </span>
+                          {forecast ? (
+                            <span className="rounded-full bg-[#B83B68]/10 px-2.5 py-1 font-persian text-[11px] font-extrabold text-[#9C3058]">
+                              {forecast.until < 0 ? "برآورد گذشته" : "برآورد فعال"}
+                            </span>
+                          ) : (
+                            <span className="rounded-full bg-black/[0.05] px-2.5 py-1 font-persian text-[11px] font-bold text-ink-3">
+                              دفتر روزانه
+                            </span>
+                          )}
                         </div>
+
+                        {/* Metrics Grid */}
+                        <div className="grid grid-cols-2 gap-3">
+                          <div
+                            className="rounded-2xl border p-3.5"
+                            style={{ borderColor: "var(--hairline)" }}
+                          >
+                            <span className="block font-persian text-[11px] font-bold text-ink-3">
+                              روز و وضعیت فعلی
+                            </span>
+                            <span className="mt-1 block font-persian text-base font-black text-ink-1">
+                              {forecast
+                                ? `روز ${faNum(forecast.day)}`
+                                : currentAnchorKey
+                                  ? "چرخه ثبت‌شده"
+                                  : "ثبت نشده"}
+                            </span>
+                            <span className="mt-0.5 block font-persian text-[11px] font-bold text-[#B83B68]">
+                              {observedDays.has(selectedKey)
+                                ? "خونریزی ثبت‌شده"
+                                : forecast
+                                  ? forecast.phase === "late"
+                                    ? `${faNum(forecast.lateDays)} روز تأخیر`
+                                    : CYCLE_PHASE_GUIDES[forecast.highlightPhase].label
+                                  : "بدون پیش‌بینی"}
+                            </span>
+                          </div>
+
+                          <div
+                            className="rounded-2xl border p-3.5"
+                            style={{ borderColor: "var(--hairline)" }}
+                          >
+                            <span className="block font-persian text-[11px] font-bold text-ink-3">
+                              قاعدگی بعدی (تخمینی)
+                            </span>
+                            <span className="mt-1 block font-persian text-sm font-black text-ink-1">
+                              {forecast
+                                ? forecast.until < 0
+                                  ? "تأخیر در ثبت"
+                                  : formatJalaliShort(forecast.nextKey)
+                                : "غیرفعال"}
+                            </span>
+                            <span className="mt-0.5 block font-persian text-[11px] font-bold text-[#0D424D]">
+                              {forecast
+                                ? forecast.until < 0
+                                  ? `${faNum(-forecast.until)} روز پس از برآورد`
+                                  : forecast.until === 0
+                                    ? "امروز (برآورد)"
+                                    : `${faNum(forecast.until)} روز مانده`
+                                : "فقط ثبت دستی"}
+                            </span>
+                          </div>
+
+                          <div
+                            className="rounded-2xl border p-3.5"
+                            style={{ borderColor: "var(--hairline)" }}
+                          >
+                            <span className="block font-persian text-[11px] font-bold text-ink-3">
+                              طول چرخه
+                            </span>
+                            <span className="mt-1 block font-persian text-sm font-black text-ink-1">
+                              {faNum(forecast?.length ?? doc.cycleLen)} روز
+                            </span>
+                            <span className="mt-0.5 block font-persian text-[10.5px] font-medium text-ink-3">
+                              {forecast && forecast.samples >= 2 && !forecast.manualCycle
+                                ? "میانگین چرخه‌های ثبت‌شده"
+                                : "مقدار واردشده"}
+                            </span>
+                          </div>
+
+                          <div
+                            className="rounded-2xl border p-3.5"
+                            style={{ borderColor: "var(--hairline)" }}
+                          >
+                            <span className="block font-persian text-[11px] font-bold text-ink-3">
+                              مدت قاعدگی
+                            </span>
+                            <span className="mt-1 block font-persian text-sm font-black text-ink-1">
+                              {faNum(forecast?.periodLength ?? doc.periodLen)} روز
+                            </span>
+                            <span className="mt-0.5 block font-persian text-[10.5px] font-medium text-ink-3">
+                              {forecast && forecast.periodSamples >= 2 && !forecast.manualPeriod
+                                ? "میانگین دوره‌های ثبت‌شده"
+                                : "مقدار معمول"}
+                            </span>
+                          </div>
+                        </div>
+
+                        {surenessText && (
+                          <p className="font-persian text-xs font-medium leading-relaxed text-ink-3">
+                            {surenessText}
+                          </p>
+                        )}
                       </div>
 
-                      {calc.hasData ? (
-                        <>
-                          <div className="grid grid-cols-7 gap-1.5 text-center text-[11px]">
-                            {Array.from(
-                              { length: Math.min(35, Math.max(28, calc.cycleLength)) },
-                              (_, idx) => idx + 1
-                            ).map((dayNum) => {
-                              const recordedLen = calc.measuredBleedingDays ?? 5;
-                              const isRecordedPeriod = dayNum <= recordedLen;
-                              const isCurrentDay = calc.cycleDay === dayNum;
-                              const isEstimatedNext =
-                                dayNum >= calc.cycleLength - 1;
-                              return (
-                                <div
-                                  key={dayNum}
-                                  className={`flex h-9 items-center justify-center rounded-xl font-black tabular-nums transition ${
-                                    isRecordedPeriod
-                                      ? "bg-[#9C3058] text-white"
-                                      : isEstimatedNext
-                                      ? "border border-dashed border-[#9C3058] text-[#9C3058]"
-                                      : "bg-ink-1/[0.04] text-ink-2"
-                                  } ${
-                                    isCurrentDay ? "ring-2 ring-[#0D424D] ring-offset-1" : ""
-                                  }`}
-                                >
-                                  {faNum(dayNum)}
-                                </div>
-                              );
-                            })}
-                          </div>
-                          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FFF4E9]/80 px-3 py-2 text-[11px] font-bold text-ink-2">
+                      <div className="space-y-2.5 pt-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPeriodModal({
+                              open: true,
+                              editing: null,
+                            })
+                          }
+                          data-cycle-log-period-btn="true"
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#FE8B03] px-5 py-3 font-persian text-xs font-black text-white hover:opacity-95 sm:text-sm"
+                        >
+                          <Droplets className="h-4 w-4" />
+                          <span>ثبت قاعدگی جدید</span>
+                        </button>
+
+                        {latestPeriod && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPeriodModal({
+                                open: true,
+                                editing: latestPeriod,
+                              })
+                            }
+                            data-cycle-edit-latest-period-btn="true"
+                            className="inline-flex w-full items-center justify-center gap-2 rounded-full border px-4 py-2 font-persian text-xs font-extrabold text-[#9C3058] hover:bg-[#B83B68]/5"
+                            style={{ borderColor: "rgba(184, 59, 104, 0.3)" }}
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
                             <span>
-                              دوره خونریزی ثبت‌شده:{" "}
-                              {faNum(calc.measuredBleedingDays ?? 5)} روز
+                              ویرایش قاعدگی {formatJalaliShort(latestPeriod.start)}
                             </span>
-                            <span>
-                              {calc.hasMeasuredCycleLength
-                                ? `طول چرخه واقعی: ${faNum(calc.cycleLength)} روز`
-                                : "برآورد مبنا: ۲۸ روز"}
-                            </span>
-                          </div>
-                        </>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Right Wheel & 4-Phase Interactive Guide */}
+                    <div
+                      className="rounded-[1.75rem] border p-5 sm:p-6 lg:col-span-7"
+                      style={{
+                        background: "var(--surface-page)",
+                        borderColor: "var(--hairline-strong)",
+                      }}
+                    >
+                      {!currentAnchorKey ? (
+                        <div className="flex flex-col items-center justify-center py-12 text-center">
+                          <Calendar className="mb-3 h-9 w-9 text-[#B83B68]" />
+                          <h4 className="font-persian text-base font-black text-ink-1">
+                            تاریخ شروع قاعدگی ثبت نشده است
+                          </h4>
+                          <p className="mt-1.5 max-w-md font-persian text-xs leading-relaxed text-ink-3">
+                            ثبت تجربه‌های روزانه و علائم همچنان فعال است؛ برای مشاهده‌ی نمودار دایره‌ای و برآورد فازها، تاریخ شروع قاعدگی را ثبت کنید.
+                          </p>
+                        </div>
                       ) : (
-                        <p className="rounded-xl border border-dashed p-5 text-center text-xs leading-6 text-ink-3" style={{ borderColor: "var(--hairline)" }}>
-                          پس از فعال‌سازی و ثبت تاریخ شروع قاعدگی، روزهای ثبت‌شده و
-                          برآورد قاعدگی بعدی (به‌صورت کاملاً تفکیک‌شده) در این تقویم
-                          نمایش داده می‌شوند.
-                        </p>
+                        <CycleReferenceWheel
+                          doc={doc}
+                          forecast={forecast}
+                          anchorKey={currentAnchorKey}
+                          selectedKey={selectedKey}
+                          todayKey={todayKey}
+                          onSelectDate={setSelectedKey}
+                          selectedPhase={selectedPhase}
+                          onSelectPhase={setSelectedPhase}
+                        />
                       )}
                     </div>
-                  )}
-                </div>
-
-                {/* Left (RTL End — 7 cols): Interactive Phase Educational Details */}
-                <div
-                  key={selectedPhase}
-                  className="rounded-[1.75rem] border p-6 transition-opacity duration-300 sm:p-7 lg:col-span-7"
-                  style={{
-                    background: "var(--surface-card-solid)",
-                    borderColor: "var(--hairline-strong)",
-                  }}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-4" style={{ borderColor: "var(--hairline)" }}>
-                    <div>
-                      <div
-                        className="text-xs font-extrabold"
-                        style={{ color: inspectedGuide.color }}
-                      >
-                        {inspectedGuide.approxPosition}
-                      </div>
-                      <h3 className="mt-1 font-persian text-2xl font-black text-ink-1">
-                        فاز {inspectedGuide.label}
-                      </h3>
-                    </div>
-                    <span
-                      dir="ltr"
-                      className="rounded-full px-3 py-1 text-[11px] font-bold text-white"
-                      style={{ backgroundColor: inspectedGuide.color }}
-                    >
-                      {inspectedGuide.englishLabel}
-                    </span>
                   </div>
 
-                  <p className="mt-4 font-persian text-sm leading-7 text-ink-1">
-                    {inspectedGuide.summary}
-                  </p>
-
-                  {inspectedGuide.helpful.length > 0 && (
-                    <div className="mt-5 space-y-2">
-                      <div className="text-xs font-black text-teal-brand">
-                        پیشنهادهای غذایی و مراقبتی مفید:
-                      </div>
-                      <ul className="space-y-1.5 text-xs leading-6 text-ink-2">
-                        {inspectedGuide.helpful.map((item) => (
-                          <li key={item} className="flex items-start gap-2">
-                            <Check className="mt-1 h-3.5 w-3.5 shrink-0 text-teal-brand" />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {inspectedGuide.moderate.length > 0 && (
-                    <div className="mt-4 space-y-2">
-                      <div className="text-xs font-black text-[#9C3058]">
-                        نکات تعادل و زمان‌بندی:
-                      </div>
-                      <ul className="space-y-1.5 text-xs leading-6 text-ink-2">
-                        {inspectedGuide.moderate.map((item) => (
-                          <li key={item} className="flex items-start gap-2">
-                            <Info className="mt-1 h-3.5 w-3.5 shrink-0 text-[#9C3058]" />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
+                  {/* Selected Day Symptom & Experience Card */}
                   <div
-                    className="mt-5 rounded-2xl border p-4 text-xs leading-6 text-ink-2"
+                    className="flex flex-wrap items-center justify-between gap-4 rounded-[1.75rem] border p-5 sm:p-6"
                     style={{
-                      background: "var(--surface-inset)",
+                      background: "var(--surface-page)",
+                      borderColor: "var(--hairline-strong)",
+                    }}
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2">
+                        <Heart className="h-4 w-4 text-[#B83B68]" />
+                        <h4 className="font-persian text-sm font-black text-ink-1 sm:text-base">
+                          {isToday
+                            ? "ثبت علائم و حال‌وهوای امروز"
+                            : `ثبت علائم برای ${formatJalaliShort(selectedKey)}`}
+                        </h4>
+                      </div>
+
+                      {isCycleEntryEmpty(selectedEntry) ? (
+                        <p className="font-persian text-xs font-medium text-ink-3">
+                          {isFuture
+                            ? "ثبت تجربه برای تاریخ آینده امکان‌پذیر نیست."
+                            : "هنوز موردی ثبت نشده است. درد، حال‌وهوا، انرژی، خواب، گوارش، اشتها و یادداشت را ثبت کنید."}
+                        </p>
+                      ) : (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {selectedEntry.flow && (
+                            <span className="rounded-full bg-[#B83B68] px-2.5 py-0.5 font-persian text-[11px] font-extrabold text-white">
+                              خونریزی: {FLOW_NAMES[selectedEntry.flow]}
+                            </span>
+                          )}
+                          {Object.entries(selectedEntry.categories).map(([catId, vals]) =>
+                            (vals ?? []).map((optKey) => (
+                              <span
+                                key={`${catId}:${optKey}`}
+                                className="rounded-full border px-2.5 py-0.5 font-persian text-[11px] font-bold text-ink-1"
+                                style={{
+                                  background: "var(--surface-card, #FFF8F0)",
+                                  borderColor: "var(--hairline)",
+                                }}
+                              >
+                                {CYCLE_CATEGORY_MAP[catId as CycleCategoryId]?.options[optKey] ??
+                                  optKey}
+                              </span>
+                            ))
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={isFuture}
+                      onClick={() => setEntryModalDateKey(selectedKey)}
+                      data-cycle-open-entry-modal="true"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#B83B68] px-5 py-2.5 font-persian text-xs font-black text-white disabled:opacity-45"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                      <span>
+                        {isCycleEntryEmpty(selectedEntry)
+                          ? "ثبت علائم این روز"
+                          : "ویرایش علائم"}
+                      </span>
+                    </button>
+                  </div>
+
+                  {/* Prediction Basis & Non-contraception Warning Disclosure */}
+                  <div
+                    className="rounded-2xl border p-4"
+                    style={{
+                      background: "var(--surface-page)",
                       borderColor: "var(--hairline)",
                     }}
                   >
-                    <strong className="font-black text-ink-1">چرا این راهنما؟ </strong>
-                    {inspectedGuide.why}
-                  </div>
-                </div>
-              </div>
+                    <button
+                      type="button"
+                      onClick={() => setBasisOpen((v) => !v)}
+                      className="flex w-full items-center justify-between font-persian text-xs font-black text-ink-2"
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        <Info className="h-4 w-4 text-[#B83B68]" />
+                        <span>اطلاعات و مبنای پیش‌بینی</span>
+                      </span>
+                      <span>{basisOpen ? "بستن" : "مشاهده"}</span>
+                    </button>
 
-              {/* ── 6 & 7. QUESTIONNAIRE + FIGO / PRIVACY BOUNDARIES ─────────── */}
-              <div className="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
-                <div
-                  className="rounded-[1.75rem] border p-5 sm:p-7 lg:col-span-7"
-                  style={{
-                    background: "var(--surface-card-solid)",
-                    borderColor: "var(--hairline-strong)",
-                  }}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h3 className="font-persian text-lg font-black text-ink-1">
-                        ثبت تاریخ و علائم چرخه
-                      </h3>
-                      <p className="mt-0.5 text-xs text-ink-3">
-                        تغییر هر تاریخ بلافاصله چرخه دایره‌ای، فاز فعلی و تاریخ بعدی را
-                        به‌روزرسانی می‌کند.
-                      </p>
-                    </div>
-                    {isEnabled && (
-                      <button
-                        type="button"
-                        onClick={handleLoadSampleDates}
-                        className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-bold text-ink-2 hover:text-ink-1"
-                        style={{ borderColor: "var(--hairline-strong)" }}
-                      >
-                        <RotateCcw className="h-3 w-3" />
-                        پر کردن نمونه
-                      </button>
+                    {basisOpen && (
+                      <div className="mt-3 space-y-1.5 border-t pt-3 font-persian text-xs font-medium leading-relaxed text-ink-3" style={{ borderColor: "var(--hairline)" }}>
+                        {forecast ? (
+                          <>
+                            <p>
+                              • طول برآوردشده‌ی چرخه: {faNum(forecast.length)} روز —{" "}
+                              {forecast.manualCycle
+                                ? "بر پایه‌ی عدد دستی واردشده"
+                                : forecast.samples === 0
+                                  ? "بر پایه‌ی تنظیمات اولیه"
+                                  : `میانگین ${faNum(forecast.samples)} چرخه‌ی ثبت‌شده`}
+                            </p>
+                            {doc.preferences.fertility && (
+                              <p>
+                                • پنجره‌ی باروری احتمالی: {formatJalaliShort(forecast.fertileStartKey)} تا{" "}
+                                {formatJalaliShort(forecast.fertileEndKey)} (تخمک‌گذاری تخمینی:{" "}
+                                {formatJalaliShort(forecast.ovulationKey)})
+                              </p>
+                            )}
+                          </>
+                        ) : (
+                          <p>• در حالت دفتر روزانه یا توقف موقت، پیش‌بینی چرخه و باروری نمایش داده نمی‌شود.</p>
+                        )}
+                        <p className="font-bold text-[#9C3058]">
+                          <AlertCircle className="ml-1 inline h-3.5 w-3.5" />
+                          تاریخ‌های پیش‌بینی‌شده تقریبی‌اند، تایید علمی تخمک‌گذاری محسوب نمی‌شوند و برای پیشگیری از بارداری قابل استفاده نیستند.
+                        </p>
+                      </div>
                     )}
                   </div>
-
-                  {!isEnabled ? (
-                    <div
-                      className="mt-5 rounded-2xl border border-dashed p-6 text-center"
-                      style={{
-                        borderColor: "var(--hairline-strong)",
-                        background: "var(--surface-inset)",
-                      }}
-                    >
-                      <p className="text-xs leading-7 text-ink-2 sm:text-sm">
-                        پایش چرخه قاعدگی به‌صورت پیش‌فرض خاموش است. برای ثبت تاریخ شروع و
-                        پایان خونریزی، شدت خونریزی و علائم همراه، این بخش را فعال کنید.
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => setIsEnabled(true)}
-                        className="mt-4 rounded-xl bg-[#9C3058] px-5 py-2.5 text-xs font-black text-white transition hover:opacity-95"
-                      >
-                        فعال‌سازی با انتخاب من
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="mt-6 space-y-6">
-                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <JalaliDatePicker
-                          label="تاریخ شروع خونریزی"
-                          value={startDate}
-                          onChange={setStartDate}
-                          defaultBase={addDaysToJalali(today, -7)}
-                        />
-                        <JalaliDatePicker
-                          label="تاریخ پایان خونریزی"
-                          value={endDate}
-                          onChange={setEndDate}
-                          defaultBase={addDaysToJalali(today, -3)}
-                        />
-                      </div>
-
-                      <JalaliDatePicker
-                        label="تاریخ شروع چرخه قبلی (اختیاری — برای محاسبه دقیق طول چرخه)"
-                        value={prevStartDate}
-                        onChange={setPrevStartDate}
-                        defaultBase={addDaysToJalali(today, -35)}
-                      />
-
-                      <div className="space-y-2">
-                        <div className="text-xs font-extrabold text-ink-2">
-                          شدت خونریزی
-                        </div>
-                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                          {BLEEDING_OPTIONS.map((opt) => {
-                            const selected = bleedingIntensity === opt;
-                            return (
-                              <button
-                                key={opt}
-                                type="button"
-                                onClick={() => setBleedingIntensity(opt)}
-                                className={`rounded-xl border px-3 py-2 text-xs font-extrabold transition ${
-                                  selected
-                                    ? "border-[#9C3058] bg-[#9C3058] text-white"
-                                    : "bg-ink-1/[0.04] text-ink-2 hover:bg-ink-1/[0.08]"
-                                }`}
-                                style={
-                                  selected
-                                    ? undefined
-                                    : { borderColor: "var(--hairline)" }
-                                }
-                              >
-                                {opt}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      <div className="space-y-2">
-                        <div className="text-xs font-extrabold text-ink-2">
-                          علائم همراه (چندانتخابی)
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          {SYMPTOM_OPTIONS.map((sym) => {
-                            const active = symptoms.includes(sym);
-                            return (
-                              <button
-                                key={sym}
-                                type="button"
-                                onClick={() => toggleSymptom(sym)}
-                                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-extrabold transition ${
-                                  active
-                                    ? "border-[#9C3058] bg-[#9C3058]/12 text-[#9C3058]"
-                                    : "bg-ink-1/[0.04] text-ink-2 hover:bg-ink-1/[0.08]"
-                                }`}
-                                style={
-                                  active
-                                    ? undefined
-                                    : { borderColor: "var(--hairline)" }
-                                }
-                              >
-                                {active && <Check className="h-3.5 w-3.5" />}
-                                <span>{sym}</span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
-                  )}
                 </div>
+              )}
 
-                {/* Scientific & Privacy Guarantees */}
-                <div className="space-y-4 lg:col-span-5">
-                  <div
-                    className="rounded-2xl border p-5"
-                    style={{
-                      background: "var(--surface-inset)",
-                      borderColor: "var(--hairline)",
-                    }}
-                  >
-                    <div className="flex items-center gap-1.5 text-xs font-black text-[#9C3058]">
-                      <ShieldCheck className="h-3.5 w-3.5" />
-                      <span>بازه مرجع FIGO و حدود علمی</span>
-                    </div>
-                    <p className="mt-2 text-xs leading-6 text-ink-2">
-                      بازه مرجع چرخه معمول ۲۴ تا ۳۸ روز و خونریزی تا ۸ روز است. تخمک‌گذاری
-                      همیشه در روز ثابتی رخ نمی‌دهد و این بخش ابزار تشخیص پزشکی یا پیشگیری
-                      نیست؛ همچنین هدف کالری شما را خودکار تغییر نمی‌دهد.
-                    </p>
-                  </div>
+              {/* ── TAB 2: تقویم (CALENDAR) ── */}
+              {tab === "calendar" && (
+                <CycleCalendarTab
+                  doc={doc}
+                  selectedKey={selectedKey}
+                  todayKey={todayKey}
+                  onSelectDate={setSelectedKey}
+                  onOpenDayEditor={(k) => setEntryModalDateKey(k)}
+                  onSaveFlowBatch={handleSaveFlowBatch}
+                />
+              )}
 
-                  <div
-                    className="rounded-2xl border p-5"
-                    style={{
-                      background: "var(--surface-inset)",
-                      borderColor: "var(--hairline)",
-                    }}
-                  >
-                    <div className="flex items-center gap-1.5 text-xs font-black text-teal-brand">
-                      <Info className="h-3.5 w-3.5" />
-                      <span>حریم خصوصی و محدودیت پیش‌نمایش وب</span>
-                    </div>
-                    <p className="mt-2 text-xs leading-6 text-ink-2">
-                      در اپلیکیشن اصلی نورا، این بخش با تنظیم{" "}
-                      <code dir="ltr" className="font-mono text-[11px]">
-                        allowBackup=false
-                      </code>{" "}
-                      فقط روی گوشی شما می‌ماند و هرگز به سرور، تحلیل‌گر یا هوش مصنوعی ارسال
-                      نمی‌شود. در این وب‌سایت نمایشی، داده‌های واردشده فقط در حافظه موقت
-                      مرورگر نگه‌داری می‌شوند و روی سرور ذخیره نمی‌شوند.
-                    </p>
-                  </div>
-                </div>
-              </div>
+              {/* ── TAB 3: گزارش (REPORTS & CHARTS) ── */}
+              {tab === "reports" && (
+                <CycleReportsTab
+                  doc={doc}
+                  forecast={forecast}
+                  todayKey={todayKey}
+                  onAddPeriod={() => setPeriodModal({ open: true, editing: null })}
+                  onEditPeriod={(p) => setPeriodModal({ open: true, editing: p })}
+                  onDeletePeriod={handleDeletePeriod}
+                />
+              )}
+
+              {/* ── TAB 4: تنظیمات (SETTINGS) ── */}
+              {tab === "settings" && (
+                <CycleSettingsPanel
+                  doc={doc}
+                  onUpdateDoc={updateDoc}
+                  onDeactivateAll={handleDeactivateAll}
+                />
+              )}
+              </FadeContent>
             </div>
-          </GlareHover>
-        </AnimatedContent>
+          )}
+
+          {/* Modals */}
+          {periodModal.open && (
+            <CyclePeriodModal
+              initialKey={selectedKey > todayKey ? todayKey : selectedKey}
+              editingPeriod={periodModal.editing}
+              initiallyExcluded={
+                periodModal.editing
+                  ? doc.excluded.includes(periodModal.editing.start)
+                  : false
+              }
+              onClose={() => setPeriodModal({ open: false, editing: null })}
+              onSave={handleSavePeriod}
+              onDelete={handleDeletePeriod}
+            />
+          )}
+
+          {entryModalDateKey && (
+            <CycleEntryModal
+              dateKey={entryModalDateKey}
+              initialEntry={doc.days[entryModalDateKey] ?? EMPTY_ENTRY}
+              activeCategories={doc.preferences.categories}
+              onClose={() => setEntryModalDateKey(null)}
+              onSave={handleSaveEntry}
+            />
+          )}
+        </div>
+      </GlareHover>
+    </AnimatedContent>
   );
 
-  if (embedded) {
-    return (
-      <div id="spread-cycle" aria-label="چرخه قاعدگی در نورا" className="scroll-mt-28">
-        {content}
-      </div>
-    );
-  }
+  if (embedded) return content;
 
   return (
     <section
       id="spread-cycle"
-      aria-label="چرخه قاعدگی در نورا"
-      className="scroll-mt-24 border-b py-16 sm:py-24 lg:py-28"
+      aria-label="پایش چرخه‌ی قاعدگی"
+      className="scroll-mt-20 border-b py-14 sm:py-20 lg:py-24"
       style={{ borderColor: "var(--hairline)" }}
     >
-      <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
-        {content}
-      </div>
+      <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">{content}</div>
     </section>
   );
 };

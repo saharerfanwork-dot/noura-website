@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Activity,
   Calendar,
@@ -71,26 +71,59 @@ export const TRACKER_ANCHOR_TO_TAB: Record<string, HealthTrackerTabId> = {
   "spread-steps": "activity",
 };
 
+function lerp(a: number, b: number, t: number): number {
+  return Math.round(a + (b - a) * t);
+}
+
+/**
+ * Computes smooth 3-stop blue progression (Light Sky Blue -> Twilight Blue -> Deep Night Blue)
+ * for the Sleep Tracker section based on scroll progress `0..1`.
+ */
+function interpolateSleepBlueBg(t: number): string {
+  const clamped = Math.max(0, Math.min(1, t));
+  // Top stop: #EDF5FF (237, 245, 255)
+  // Mid stop: #B5D1F8 (181, 209, 248)
+  // Deep bottom stop: #173463 (23, 52, 99)
+  let r: number;
+  let g: number;
+  let b: number;
+  if (clamped < 0.5) {
+    const k = clamped * 2;
+    r = lerp(237, 181, k);
+    g = lerp(245, 209, k);
+    b = lerp(255, 248, k);
+  } else {
+    const k = (clamped - 0.5) * 2;
+    r = lerp(181, 23, k);
+    g = lerp(209, 52, k);
+    b = lerp(248, 99, k);
+  }
+  const topR = Math.min(255, r + 14);
+  const topG = Math.min(255, g + 12);
+  const topB = Math.min(255, b + 8);
+  return `linear-gradient(180deg, rgb(${topR}, ${topG}, ${topB}) 0%, rgb(${r}, ${g}, ${b}) 100%)`;
+}
+
 /**
  * Clue-Inspired Central Health Tracker Navigation Hub (`#health-trackers`):
- * - Clean horizontal tab bar at the top (scrollable on mobile, centered & airy on desktop)
- * - Displays the COMPLETE existing Nora tracker directly underneath
- * - Keeps all 5 trackers mounted (toggled via CSS `hidden`) so timers, React state,
- *   Jalali cycle selections, sleep night selection, water glasses, and activity sessions
- *   remain 100% preserved across tab switches without resetting or occupying hidden space.
+ * - Clean horizontal tab bar at the top without redundant standalone heading
+ * - Applies smooth scroll-based light-blue -> deep-blue transition ONLY when Sleep is active
+ * - Applies soft refined pink theme ONLY when Menstrual Cycle is active
+ * - Keeps all 5 trackers mounted cleanly so user state never resets on tab switch
  */
 export const HealthTrackersHub: React.FC = () => {
   const [activeTab, setActiveTab] = useState<HealthTrackerTabId>("sleep");
+  const [sleepScrollProgress, setSleepScrollProgress] = useState<number>(0);
+
   const sectionRef = useRef<HTMLElement | null>(null);
-  const tabRefs = useRef<Partial<Record<HealthTrackerTabId, HTMLButtonElement | null>>>(
-    {}
-  );
+  const tabRefs = useRef<
+    Partial<Record<HealthTrackerTabId, HTMLButtonElement | null>>
+  >({});
 
   const activateTab = useCallback(
     (nextTab: HealthTrackerTabId, opts?: { forceScrollToSection?: boolean }) => {
       setActiveTab(nextTab);
 
-      // Keep active tab pill cleanly visible inside horizontally scrollable mobile tablist
       const btn = tabRefs.current[nextTab];
       if (btn) {
         btn.scrollIntoView({
@@ -100,7 +133,6 @@ export const HealthTrackersHub: React.FC = () => {
         });
       }
 
-      // Position tracker section comfortably without unexpectedly jumping to page top
       const section = sectionRef.current;
       if (section) {
         const rect = section.getBoundingClientRect();
@@ -113,7 +145,6 @@ export const HealthTrackersHub: React.FC = () => {
         }
       }
 
-      // Notify resize observers (e.g. ReactBits StarBorder canvas) after display toggle
       window.requestAnimationFrame(() => {
         window.dispatchEvent(new Event("resize"));
       });
@@ -121,7 +152,7 @@ export const HealthTrackersHub: React.FC = () => {
     []
   );
 
-  // Sync with Hero floating labels (`noura:select-tracker`) and direct hash links (`#spread-*`)
+  // Sync with Hero floating labels (`noura:select-tracker`) and direct hash links
   useEffect(() => {
     const syncFromHash = (scrollToHub: boolean) => {
       const hash = window.location.hash.replace(/^#/, "");
@@ -152,6 +183,51 @@ export const HealthTrackersHub: React.FC = () => {
     };
   }, [activateTab]);
 
+  // Smooth scroll-driven blue progression exclusively for active Sleep tab
+  useEffect(() => {
+    if (activeTab !== "sleep") {
+      setSleepScrollProgress(0);
+      return;
+    }
+
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setSleepScrollProgress(0.18);
+      return;
+    }
+
+    let rafId = 0;
+    const measure = () => {
+      rafId = 0;
+      const el = sectionRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const travel = Math.max(220, rect.height * 0.52);
+      const raw = (window.innerHeight * 0.35 - rect.top) / travel;
+      const clamped = Math.max(0, Math.min(1, raw));
+      setSleepScrollProgress((prev) =>
+        Math.abs(prev - clamped) > 0.008 ? clamped : prev
+      );
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(measure);
+      }
+    };
+
+    measure();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [activeTab]);
+
   // RTL-aware Left/Right keyboard navigation across tabs
   const handleKeyDown = (
     e: React.KeyboardEvent<HTMLButtonElement>,
@@ -177,25 +253,42 @@ export const HealthTrackersHub: React.FC = () => {
     }
   };
 
+  const sectionBackground = useMemo(() => {
+    if (activeTab === "sleep") {
+      return interpolateSleepBlueBg(sleepScrollProgress);
+    }
+    if (activeTab === "cycle") {
+      return "linear-gradient(180deg, #FFF3F6 0%, #FCE7EF 52%, #F8DCE8 100%)";
+    }
+    return "var(--surface-page)";
+  }, [activeTab, sleepScrollProgress]);
+
+  const activeAccentHex =
+    activeTab === "cycle"
+      ? "#B83B68"
+      : activeTab === "sleep"
+      ? "#2563EB"
+      : "#FE8B03";
+
   return (
     <section
       ref={sectionRef}
       id="health-trackers"
       data-health-trackers-hub="true"
+      data-tracker-theme={activeTab}
+      data-sleep-scroll-progress={
+        activeTab === "sleep" ? sleepScrollProgress.toFixed(3) : undefined
+      }
       aria-label="پایشگرهای سلامت نورا"
-      className="scroll-mt-20 border-b py-14 sm:py-20 lg:py-24"
+      className="scroll-mt-20 border-b py-12 transition-[background] duration-300 sm:py-16 lg:py-20"
       style={{
-        background: "var(--surface-page)",
+        background: sectionBackground,
         borderColor: "var(--hairline)",
       }}
     >
       <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
         {/* ── CLUE-INSPIRED HORIZONTAL TRACKER NAVIGATION ─────────────────── */}
         <div className="flex flex-col items-center">
-          <p className="mb-4 text-xs font-extrabold tracking-wide text-ink-3">
-            پایشگرهای روزانه‌ی سلامت در نورا
-          </p>
-
           <nav
             aria-label="انتخاب پایشگر سلامت"
             className="noura-tabs-scroll w-full overflow-x-auto pb-2"
@@ -203,7 +296,7 @@ export const HealthTrackersHub: React.FC = () => {
             <div
               role="tablist"
               aria-label="دسته‌بندی پایشگرهای سلامت نورا"
-              className="mx-auto flex w-max min-w-full items-center justify-start gap-1.5 px-1 sm:min-w-0 sm:justify-center sm:gap-2.5 lg:gap-4"
+              className="mx-auto flex w-max min-w-full items-center justify-start gap-1.5 rounded-full border border-white/60 bg-white/75 p-1.5 shadow-xs backdrop-blur-md sm:min-w-0 sm:justify-center sm:gap-2"
             >
               {HEALTH_TRACKER_TABS.map((tab, idx) => {
                 const isActive = activeTab === tab.id;
@@ -225,25 +318,29 @@ export const HealthTrackersHub: React.FC = () => {
                     onKeyDown={(e) => handleKeyDown(e, idx)}
                     className={`group relative inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 font-persian text-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FE8B03]/60 sm:px-6 sm:py-3 sm:text-[15px] ${
                       isActive
-                        ? "bg-white font-black text-[#1D1A18] shadow-[0_10px_28px_-14px_rgba(13,66,77,0.28)]"
-                        : "bg-transparent font-bold text-ink-2 hover:bg-white/55 hover:text-[#1D1A18]"
+                        ? "bg-white font-black text-[#1D1A18] shadow-[0_10px_28px_-14px_rgba(13,66,77,0.32)]"
+                        : "bg-transparent font-bold text-[#3D3733] hover:bg-white/65 hover:text-[#1D1A18]"
                     }`}
                   >
                     <Icon
                       className={`h-4 w-4 shrink-0 transition-colors ${
                         isActive
-                          ? "text-[#FE8B03]"
-                          : "text-ink-3 group-hover:text-[#0D424D]"
+                          ? activeTab === "cycle"
+                            ? "text-[#B83B68]"
+                            : activeTab === "sleep"
+                            ? "text-[#1D4ED8]"
+                            : "text-[#FE8B03]"
+                          : "text-[#5A5550] group-hover:text-[#0D424D]"
                       }`}
                     />
                     <span>{tab.labelFa}</span>
                     <span
                       aria-hidden="true"
-                      className={`pointer-events-none absolute inset-x-5 -bottom-0.5 h-[2.5px] rounded-full transition-all duration-200 ${
-                        isActive
-                          ? "bg-[#FE8B03] opacity-100"
-                          : "bg-transparent opacity-0"
-                      }`}
+                      className="pointer-events-none absolute inset-x-5 -bottom-0.5 h-[2.5px] rounded-full transition-all duration-200"
+                      style={{
+                        background: isActive ? activeAccentHex : "transparent",
+                        opacity: isActive ? 1 : 0,
+                      }}
                     />
                   </button>
                 );
@@ -253,8 +350,8 @@ export const HealthTrackersHub: React.FC = () => {
         </div>
 
         {/* ── ACTIVE FULL TRACKER STAGE (ALL 5 MOUNTED FOR STATE PRESERVATION) */}
-        <div className="mt-8 sm:mt-10 lg:mt-12">
-          {/* 1. SLEEP TRACKER (DEFAULT) */}
+        <div className="mt-7 sm:mt-9 lg:mt-10">
+          {/* 1. SLEEP TRACKER (SCROLL-BLUE THEME) */}
           <div
             id="tracker-panel-sleep"
             role="tabpanel"
@@ -265,10 +362,13 @@ export const HealthTrackersHub: React.FC = () => {
               activeTab === "sleep" ? "noura-tab-panel-enter block" : "hidden"
             }
           >
-            <SleepStandaloneSection embedded />
+            <SleepStandaloneSection
+              embedded
+              scrollProgress={sleepScrollProgress}
+            />
           </div>
 
-          {/* 2. MENSTRUAL CYCLE TRACKER */}
+          {/* 2. MENSTRUAL CYCLE TRACKER (PINK THEME) */}
           <div
             id="tracker-panel-cycle"
             role="tabpanel"
@@ -345,11 +445,11 @@ export const HealthTrackersHub: React.FC = () => {
                   <span className="group-hover:hidden">شمارش آب روزانه</span>
                   <span className="hidden items-center gap-1.5 text-macro-fat group-hover:inline-flex">
                     <CornerDownLeft className="h-3.5 w-3.5" />
-                    ثبت با یک لمس از منوی + با انتخاب واحد لیوان یا میلی‌لیتر
+                    ثبت با یک لمس، ظرف‌های متنوع، ویرایش ثبت‌ها و نمودار ۷ روزه
                   </span>
                 </div>
                 <div className="flex items-center gap-4 text-xs font-bold">
-                  <span className="text-ink-2">لیوان ۲۵۰ ml</span>
+                  <span className="text-ink-2">هدف قابل تنظیم</span>
                   <span className="text-ink-4">آماده در اپ</span>
                 </div>
               </div>

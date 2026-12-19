@@ -17,8 +17,10 @@ interface FloatingDockProps {
 
 const PAGE_LABELS: Record<PageId, string> = {
   home: "صفحه‌ی اصلی",
+  "try-now": "شروع کنید",
   features: "امکانات",
   science: "علم و تغذیه",
+  league: "لیگ و امتیازها",
   privacy: "حریم خصوصی",
   download: "دریافت نورا",
 };
@@ -52,15 +54,22 @@ const CHAPTERS: {
     chips: ["WHO", "USDA", "ISSN"],
   },
   {
-    id: "privacy",
+    id: "league",
     num: "۰۴",
+    title: "لیگ و امتیازها",
+    sub: "ثبت منظم روزانه، ۵ سطح، فروشگاه جایزه و لیگ ۲۰ نفره",
+    chips: ["۱۳۰ امتیاز", "نورا پرو"],
+  },
+  {
+    id: "privacy",
+    num: "۰۵",
     title: "حریم خصوصی و امنیت",
     sub: "داده‌های محلی روی گوشی و شفافیت هوش مصنوعی",
     chips: ["آفلاین", "بدون تبلیغ"],
   },
   {
     id: "download",
-    num: "۰۵",
+    num: "۰۶",
     title: "نسخه‌ها و دریافت",
     sub: "کافه‌بازار، مایکت (اندروید) و نسخه‌ی وب PWA",
     chips: ["اندروید", "وب PWA"],
@@ -97,8 +106,10 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({
     if (currentPage !== "home") {
       const notes: Record<PageId, string> = {
         home: "دستیار شخصی سلامت شما",
+        "try-now": "ارزیابی شخصی در ۲ دقیقه",
         features: "شش بُعد سلامت، بدون شلوغی",
         science: "اعداد شفاف، بر پایه‌ی پژوهش",
+        league: "کسب امتیاز منظم و جایزه‌های نورا",
         privacy: "خواب و چرخه فقط روی گوشی شما",
         download: "به‌زودی در کافه‌بازار و مایکت",
       };
@@ -109,9 +120,8 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({
     const sectionNotes: [string, string][] = [
       ["hero", "ثبت غذای ایرانی در چند ثانیه"],
       ["dish-roster", "۲٬۲۲۸ غذای بومی و واحدهای خانگی"],
-      ["spreads", "خواب، چرخه، فستینگ، آب و لیگ"],
+      ["spreads", "کشف، پایشگرهای روزانه و لیگ"],
       ["manifesto", "علمی، آرام و بدون سرزنش"],
-      ["catalog", "شفافیت کامل در اپ و به‌زودی"],
       ["download", "کافه‌بازار، مایکت و نسخه‌ی وب"],
     ];
 

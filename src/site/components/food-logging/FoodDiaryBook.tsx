@@ -66,6 +66,23 @@ export const FoodDiaryBook: React.FC<FoodDiaryBookProps> = ({
     }
   }, [activeMeal, flipKey]);
 
+  // Listen for direct navigation from Hero Features Directory («آمار و گزارش سلامت»)
+  useEffect(() => {
+    const onOpenDailySummary = () => {
+      setShowDailyOverview(true);
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          document
+            .getElementById("daily-nutrition-summary-card")
+            ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+    };
+    window.addEventListener("noura:open-daily-summary", onOpenDailySummary);
+    return () =>
+      window.removeEventListener("noura:open-daily-summary", onOpenDailySummary);
+  }, []);
+
   const safeSelectMeal = (nextMeal: MealSlot) => {
     const now = performance.now();
     if (now - flipLockRef.current < 260) return;
@@ -450,7 +467,8 @@ export const FoodDiaryBook: React.FC<FoodDiaryBookProps> = ({
 
       {/* ── SEPARATE DAILY NUTRITIONAL OVERVIEW (REAL NORA APP DESIGN) ── */}
       <div
-        className="rounded-2xl border p-4"
+        id="daily-nutrition-summary-card"
+        className="scroll-mt-24 rounded-2xl border p-4"
         style={{
           background: "var(--surface-inset)",
           borderColor: "var(--hairline)",

@@ -1,7 +1,6 @@
-import { assetPath } from "../../lib/assetPath";
 import React from "react";
+import { assetPath } from "../../lib/assetPath";
 import { PageId } from "../../types/wireframe";
-import { Dotted } from "./Dotted";
 
 interface FooterProps {
   onNavigate: (page: PageId) => void;
@@ -9,94 +8,140 @@ interface FooterProps {
 }
 
 /**
- * Monograph-style minimal editorial footer (inspired by Bürocratik's stark
- * canvas footer with generous bottom clearance for the floating dock).
+ * Clean editorial marketing footer for Nora.
  */
 export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenDownload }) => {
+  const scrollSection = (sectionId: string) => {
+    onNavigate("home");
+    setTimeout(() => {
+      const el = document.getElementById(sectionId);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
+  };
+
   return (
-    <footer
-      className="border-t pb-28 pt-12"
-      style={{ borderColor: "var(--hairline)" }}
-    >
-      <div className="mx-auto max-w-[1320px] px-4 sm:px-6 lg:px-8">
+    <footer className="border-t border-[#1D1A18]/8 bg-white pb-12 pt-14">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-          {/* Brand Column */}
           <div className="lg:col-span-4">
             <div className="flex items-center gap-2.5">
-              <img src={assetPath("/brand/logo.svg")} alt="نشان نورا" className="h-5 w-6 object-contain" />
-              <span className="text-lg font-black text-ink-1">نورا</span>
+              <img
+                src={assetPath("/brand/icon-512.png")}
+                alt="لوگوی نورا"
+                className="h-8 w-8 rounded-lg object-contain"
+              />
+              <span className="text-lg font-black text-[#1D1A18]">نورا</span>
             </div>
-            <p className="mt-3 max-w-xs text-xs leading-6 text-ink-3">
-              دستیار شخصی سلامت برای سفره‌ی ایرانی — بدون تبلیغات، آفلاین‌محور و بر پایه‌ی منابع
-              علمی تغذیه و تندرستی.
+            <p className="mt-3 max-w-xs text-xs leading-6 text-[#1D1A18]/65">
+              همراه همیشگی سلامت شما — یک اپلیکیشن آرام، فارسی و علمی برای
+              مدیریت تغذیه، خواب، چرخه، فستینگ، آب و فعالیت روزانه.
             </p>
           </div>
 
-          {/* Editorial Vertical Link Columns */}
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-8">
             <div>
-              <div className="text-xs font-extrabold text-ink-4">صفحات</div>
-              <ul className="mt-3 space-y-2 text-xs font-bold text-ink-2">
+              <div className="text-xs font-extrabold text-[#1D1A18]/45">
+                بخش‌ها
+              </div>
+              <ul className="mt-3 space-y-2.5 text-xs font-bold text-[#1D1A18]/78">
                 <li>
-                  <button type="button" onClick={() => onNavigate("home")} className="hover:text-teal-brand">
-                    صفحه‌ی اصلی
+                  <button
+                    type="button"
+                    onClick={() => scrollSection("features")}
+                    className="hover:text-[#FE8B03]"
+                  >
+                    امکانات نورا
                   </button>
                 </li>
                 <li>
-                  <button type="button" onClick={() => onNavigate("features")} className="hover:text-teal-brand">
-                    امکانات واقعی
+                  <button
+                    type="button"
+                    onClick={() => scrollSection("how-it-works")}
+                    className="hover:text-[#FE8B03]"
+                  >
+                    چگونه کار می‌کند؟
                   </button>
                 </li>
                 <li>
-                  <button type="button" onClick={() => onNavigate("science")} className="hover:text-teal-brand">
-                    علم و ۹ الگوی غذایی
+                  <button
+                    type="button"
+                    onClick={() => scrollSection("app-preview")}
+                    className="hover:text-[#FE8B03]"
+                  >
+                    پیش‌نمایش اپلیکیشن
                   </button>
                 </li>
                 <li>
-                  <button type="button" onClick={() => onNavigate("download")} className="hover:text-teal-brand">
-                    نسخه‌ها و دریافت
+                  <button
+                    type="button"
+                    onClick={() => scrollSection("blog")}
+                    className="hover:text-[#FE8B03]"
+                  >
+                    مجله و آموزش
                   </button>
                 </li>
               </ul>
             </div>
 
             <div>
-              <div className="text-xs font-extrabold text-ink-4">اعتماد و شفافیت</div>
-              <ul className="mt-3 space-y-2 text-xs font-bold text-ink-2">
+              <div className="text-xs font-extrabold text-[#1D1A18]/45">
+                شروع و اعتماد
+              </div>
+              <ul className="mt-3 space-y-2.5 text-xs font-bold text-[#1D1A18]/78">
                 <li>
-                  <button type="button" onClick={() => onNavigate("privacy")} className="hover:text-teal-brand">
-                    سیاست حریم خصوصی
+                  <button
+                    type="button"
+                    onClick={() => onNavigate("try-now")}
+                    className="hover:text-[#FE8B03]"
+                  >
+                    شروع کنید | Try Now
                   </button>
                 </li>
                 <li>
-                  <button type="button" onClick={() => onNavigate("science")} className="hover:text-teal-brand">
-                    منابع علمی محاسبات
+                  <button
+                    type="button"
+                    onClick={() => onNavigate("privacy")}
+                    className="hover:text-[#FE8B03]"
+                  >
+                    حریم خصوصی
                   </button>
                 </li>
                 <li>
-                  <button type="button" onClick={onOpenDownload} className="hover:text-teal-brand">
-                    کافه‌بازار، مایکت و PWA
+                  <button
+                    type="button"
+                    onClick={() => scrollSection("faq")}
+                    className="hover:text-[#FE8B03]"
+                  >
+                    سوالات متداول
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={onOpenDownload}
+                    className="hover:text-[#FE8B03]"
+                  >
+                    دریافت اپلیکیشن
                   </button>
                 </li>
               </ul>
             </div>
 
             <div className="col-span-2 sm:col-span-1">
-              <div className="text-xs font-extrabold text-ink-4">تذکر سلامت</div>
-              <p className="mt-3 text-[11.5px] leading-6 text-ink-3">
-                نورا ابزار پزشکی نیست، تشخیص یا درمان ارائه نمی‌دهد و جایگزین پزشک یا متخصص تغذیه
-                نیست.
+              <div className="text-xs font-extrabold text-[#1D1A18]/45">
+                تذکر سلامت
+              </div>
+              <p className="mt-3 text-[11.5px] leading-6 text-[#1D1A18]/62">
+                نورا ابزار پزشکی نیست، تشخیص یا درمان ارائه نمی‌دهد و جایگزین
+                پزشک یا متخصص تغذیه نیست.
               </p>
             </div>
           </div>
         </div>
 
-        <div
-          className="mt-10 flex flex-col items-start justify-between gap-2 border-t pt-5 text-[11.5px] text-ink-4 sm:flex-row sm:items-center"
-          style={{ borderColor: "var(--hairline)" }}
-        >
-          <Dotted parts={["نورا (behlife.com)", "تمام اطلاعات کاربران کاملاً محرمانه نگهداری می‌شود"]} />
-          <div>وایرفریم تعاملی وب‌سایت نورا — مرحله‌ی بازبینی و تایید</div>
+        <div className="mt-10 flex flex-col items-start justify-between gap-2 border-t border-[#1D1A18]/8 pt-5 text-[11.5px] text-[#1D1A18]/48 sm:flex-row sm:items-center">
+          <div>نورا — همراه همیشگی سلامت شما</div>
+          <div>تمام محاسبات وب‌سایت به‌صورت محلی روی مرورگر شما انجام می‌شوند</div>
         </div>
       </div>
     </footer>

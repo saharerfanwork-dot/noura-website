@@ -9,17 +9,16 @@ import {
   StudioBridgeState,
   ThemeMode,
 } from "../types/wireframe";
-import { EyeCursor } from "../components/EyeCursor";
 import { DownloadModal } from "./components/DownloadModal";
-import { FloatingDock } from "./components/FloatingDock";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
-import { NouraPreloader } from "./components/NouraPreloader";
 import { DownloadPage } from "./pages/DownloadPage";
 import { FeaturesPage } from "./pages/FeaturesPage";
 import { HomePage } from "./pages/HomePage";
+import { LeaguePage } from "./pages/LeaguePage";
 import { PrivacyPage } from "./pages/PrivacyPage";
 import { SciencePage } from "./pages/SciencePage";
+import { TryNowOnboardingPage } from "./pages/TryNowOnboardingPage";
 
 interface SiteAppProps {
   initialState?: Partial<StudioBridgeState>;
@@ -28,7 +27,9 @@ interface SiteAppProps {
 export const SiteApp: React.FC<SiteAppProps> = ({ initialState }) => {
   const [page, setPage] = useState<PageId>(initialState?.page ?? "home");
   const [theme, setTheme] = useState<ThemeMode>(initialState?.theme ?? "light");
-  const [fidelity, setFidelity] = useState<FidelityMode>(initialState?.fidelity ?? "crafted");
+  const [fidelity, setFidelity] = useState<FidelityMode>(
+    initialState?.fidelity ?? "crafted"
+  );
   const [showAnnotations, setShowAnnotations] = useState<boolean>(
     initialState?.showAnnotations ?? false
   );
@@ -39,7 +40,7 @@ export const SiteApp: React.FC<SiteAppProps> = ({ initialState }) => {
     initialState?.forcedState === "download-modal"
   );
 
-  // Apply real HTML attributes (data-theme, data-fidelity, dir="rtl") inside the site viewport
+  // Sync HTML attributes for RTL Persian experience
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute("dir", "rtl");
@@ -64,13 +65,7 @@ export const SiteApp: React.FC<SiteAppProps> = ({ initialState }) => {
         const targetId = event.data.payload.sectionId;
         setPage("home");
         setTimeout(() => {
-          const map: Record<string, string> = {
-            hero: "hero",
-            walkthrough: "dish-roster",
-            trust: "manifesto",
-            download: "download",
-          };
-          const el = document.getElementById(map[targetId] ?? targetId);
+          const el = document.getElementById(targetId);
           if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
         }, 60);
       }
@@ -78,7 +73,10 @@ export const SiteApp: React.FC<SiteAppProps> = ({ initialState }) => {
     window.addEventListener("message", onMessage);
 
     if (window.parent !== window) {
-      window.parent.postMessage({ type: "SITE_READY" } satisfies BridgeMessage, window.location.origin);
+      window.parent.postMessage(
+        { type: "SITE_READY" } satisfies BridgeMessage,
+        window.location.origin
+      );
     }
 
     return () => window.removeEventListener("message", onMessage);
@@ -92,7 +90,9 @@ export const SiteApp: React.FC<SiteAppProps> = ({ initialState }) => {
 
   const handleNavigate = (nextPage: PageId) => {
     setPage(nextPage);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
     notifyParent({ type: "SITE_PAGE_CHANGED", payload: { page: nextPage } });
   };
 
@@ -110,9 +110,7 @@ export const SiteApp: React.FC<SiteAppProps> = ({ initialState }) => {
   };
 
   return (
-    <div dir="rtl" className="noura-site flex min-h-screen flex-col">
-      <EyeCursor />
-      <NouraPreloader />
+    <div dir="rtl" className="noura-site flex min-h-screen flex-col bg-[#FFF4E9]">
       <Header
         currentPage={page}
         onNavigate={handleNavigate}
@@ -134,6 +132,12 @@ export const SiteApp: React.FC<SiteAppProps> = ({ initialState }) => {
             showAnnotations={showAnnotations}
           />
         )}
+        {page === "try-now" && (
+          <TryNowOnboardingPage
+            onNavigate={handleNavigate}
+            onOpenDownload={() => setDownloadModalOpen(true)}
+          />
+        )}
         {page === "features" && (
           <FeaturesPage
             onOpenDownload={() => setDownloadModalOpen(true)}
@@ -142,6 +146,12 @@ export const SiteApp: React.FC<SiteAppProps> = ({ initialState }) => {
         )}
         {page === "science" && (
           <SciencePage forcedState={forcedState} showAnnotations={showAnnotations} />
+        )}
+        {page === "league" && (
+          <LeaguePage
+            onNavigate={handleNavigate}
+            onOpenDownload={() => setDownloadModalOpen(true)}
+          />
         )}
         {page === "privacy" && <PrivacyPage showAnnotations={showAnnotations} />}
         {page === "download" && (
@@ -155,17 +165,6 @@ export const SiteApp: React.FC<SiteAppProps> = ({ initialState }) => {
       <Footer
         onNavigate={handleNavigate}
         onOpenDownload={() => setDownloadModalOpen(true)}
-      />
-
-      {/* Signature Bürocratik-Inspired Floating Bottom Capsule Dock + Morphing Index */}
-      <FloatingDock
-        currentPage={page}
-        onNavigate={handleNavigate}
-        theme={theme}
-        onToggleTheme={handleToggleTheme}
-        onOpenDownload={() => setDownloadModalOpen(true)}
-        forcedState={forcedState}
-        onClearForcedState={handleClearForced}
       />
 
       <DownloadModal

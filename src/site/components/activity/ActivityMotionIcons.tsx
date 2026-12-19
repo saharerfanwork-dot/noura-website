@@ -8,12 +8,15 @@ export const HERO_SPORT_SEQUENCE: {
   labelFa: string;
 }[] = [
   { kind: "running", labelFa: "دویدن" },
-  { kind: "jumping-jacks", labelFa: "حرکت پروانه" },
-  { kind: "stretching", labelFa: "حرکت کششی" },
-  { kind: "hiking", labelFa: "کوهنوردی" },
+  { kind: "boxing", labelFa: "بوکس" },
   { kind: "cycling", labelFa: "دوچرخه‌سواری" },
+  { kind: "yoga", labelFa: "یوگا" },
+  { kind: "hiking", labelFa: "کوهنوردی" },
   { kind: "jump-rope", labelFa: "طناب زدن" },
   { kind: "squat", labelFa: "اسکات قدرتی" },
+  { kind: "swimming", labelFa: "شنا" },
+  { kind: "stretching", labelFa: "حرکت کششی" },
+  { kind: "dancing", labelFa: "رقص" },
 ];
 
 /**
@@ -557,6 +560,137 @@ export const StickFigureRig: React.FC<{ kind: ActivityMotionKind }> = ({
             {/* High knee lift */}
             <path d="M24 27.5L32 29L30 37" stroke="#1B7FA8" strokeWidth="2.3" />
           </g>
+        </g>
+      );
+
+    case "treadmill":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          <path d="M8 40H40M33 40L37 22H33" stroke="#0D424D" strokeOpacity="0.45" strokeWidth="2" />
+          <g className="noura-run-bob">
+            <circle cx="25" cy="11" r="3.2" fill="#1B7FA8" />
+            <path d="M24 15L20 26.5" stroke="#0D424D" strokeWidth="2.4" />
+            <path d="M23 18L31 20" stroke="#1B7FA8" strokeWidth="2" />
+            <path d="M20 26.5L28 32L26 38.5" stroke="#FE8B03" strokeWidth="2.2" className="noura-run-leg-a" />
+            <path d="M20 26.5L13 33L11 38" stroke="#0D424D" strokeWidth="2.2" className="noura-run-leg-b" />
+          </g>
+        </g>
+      );
+
+    case "rowing":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          <path d="M8 38H40" stroke="#0D424D" strokeOpacity="0.35" strokeWidth="2" />
+          <g className="noura-row-pull">
+            <circle cx="21" cy="16" r="3.1" fill="#1B7FA8" />
+            <path d="M22 20L27 32L37 36" stroke="#0D424D" strokeWidth="2.3" />
+            <path d="M24 22L34 25" stroke="#FE8B03" strokeWidth="2.1" />
+          </g>
+        </g>
+      );
+
+    case "stairs":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          <path d="M8 40H18V33H28V26H38" stroke="#0D424D" strokeOpacity="0.45" strokeWidth="2" />
+          <g className="noura-climb-step">
+            <circle cx="22" cy="12" r="3.1" fill="#1B7FA8" />
+            <path d="M22 16V26" stroke="#0D424D" strokeWidth="2.3" />
+            <path d="M22 18.5L28 21" stroke="#1B7FA8" strokeWidth="2" />
+            <path d="M22 26L27 28V33" stroke="#FE8B03" strokeWidth="2.2" />
+            <path d="M22 26L17 34V39" stroke="#0D424D" strokeWidth="2.2" />
+          </g>
+        </g>
+      );
+
+    case "climbing":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          <path d="M35 8L38 40" stroke="#0D424D" strokeOpacity="0.35" strokeWidth="2" strokeDasharray="3 3" />
+          <g className="noura-climb-step">
+            <circle cx="22" cy="13" r="3" fill="#1B7FA8" />
+            <path d="M22 17V28" stroke="#0D424D" strokeWidth="2.3" />
+            <path d="M22 19L33 13" stroke="#FE8B03" strokeWidth="2" />
+            <path d="M22 21L14 23" stroke="#1B7FA8" strokeWidth="2" />
+            <path d="M22 28L32 30L34 36" stroke="#1B7FA8" strokeWidth="2.2" />
+            <path d="M22 28L16 36V41" stroke="#0D424D" strokeWidth="2.2" />
+          </g>
+        </g>
+      );
+
+    case "skating":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          <g className="noura-swim-glide">
+            <circle cx="26" cy="12" r="3.1" fill="#1B7FA8" />
+            <path d="M25 16L21 27" stroke="#0D424D" strokeWidth="2.3" />
+            <path d="M24 19L33 21" stroke="#FE8B03" strokeWidth="2" />
+            <path d="M21 27L28 36L32 37" stroke="#1B7FA8" strokeWidth="2.2" />
+            <path d="M21 27L13 33L10 35" stroke="#0D424D" strokeWidth="2.2" />
+          </g>
+          <path d="M10 41H38" stroke="#1B7FA8" strokeOpacity="0.4" strokeWidth="1.5" />
+        </g>
+      );
+
+    case "situp":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          <path d="M7 38H41" stroke="#0D424D" strokeOpacity="0.25" strokeWidth="1.6" />
+          <g className="noura-lunge-step">
+            <circle cx="19" cy="20" r="3" fill="#1B7FA8" />
+            <path d="M20 24L27 34L35 28L39 37" stroke="#0D424D" strokeWidth="2.3" />
+            <path d="M21 25L15 19" stroke="#FE8B03" strokeWidth="2" />
+          </g>
+        </g>
+      );
+
+    case "meditation":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          <g className="noura-meditate-breathe">
+            <circle cx="24" cy="15" r="3.3" fill="#1B7FA8" />
+            <path d="M24 19.5V31" stroke="#0D424D" strokeWidth="2.3" />
+            <path d="M24 22L17 29L21 32" stroke="#1B7FA8" strokeWidth="2" />
+            <path d="M24 22L31 29L27 32" stroke="#1B7FA8" strokeWidth="2" />
+            <path d="M14 35C18 32 30 32 34 35" stroke="#FE8B03" strokeWidth="2.3" />
+            <circle cx="24" cy="24" r="14" stroke="#1B7FA8" strokeOpacity="0.25" strokeWidth="1.2" />
+          </g>
+        </g>
+      );
+
+    case "table-tennis":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          <path d="M9 35H39M24 31V35" stroke="#0D424D" strokeOpacity="0.45" strokeWidth="1.8" />
+          <g className="noura-swing-arm">
+            <circle cx="15" cy="19" r="4.5" fill="#FE8B03" fillOpacity="0.2" stroke="#FE8B03" strokeWidth="2" />
+            <path d="M12 22.5L9 26.5" stroke="#0D424D" strokeWidth="2.2" />
+          </g>
+          <circle cx="32" cy="21" r="2.2" fill="#1B7FA8" className="noura-ball-kick" />
+        </g>
+      );
+
+    case "boxing":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          {/* Heavy bag + jab */}
+          <rect x="31" y="10" width="8" height="19" rx="3" stroke="#0D424D" strokeOpacity="0.45" strokeWidth="1.8" />
+          <circle cx="16" cy="13" r="3.2" fill="#1B7FA8" />
+          <path d="M16 17V29M16 29L11 40M16 29L22 40" stroke="#0D424D" strokeWidth="2.3" />
+          <path d="M16 20L30 18" stroke="#FE8B03" strokeWidth="2.6" className="noura-box-punch" />
+          <path d="M16 21L21 25" stroke="#1B7FA8" strokeWidth="2" />
+        </g>
+      );
+
+    case "martial-arts":
+      return (
+        <g strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="19" cy="12" r="3.2" fill="#1B7FA8" />
+          <path d="M19 16L17 27" stroke="#0D424D" strokeWidth="2.4" />
+          <path d="M18 19L11 16M18 19L26 17" stroke="#1B7FA8" strokeWidth="2" />
+          <path d="M17 27L14 40" stroke="#0D424D" strokeWidth="2.4" />
+          {/* High roundhouse kick */}
+          <path d="M17 27L35 20" stroke="#FE8B03" strokeWidth="2.5" className="noura-kick-leg" />
         </g>
       );
   }

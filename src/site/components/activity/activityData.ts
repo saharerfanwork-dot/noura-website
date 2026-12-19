@@ -1,36 +1,49 @@
+import { getPersianWeekdayIndex } from "../fasting/fastingStore";
+import { getLocalDayKey } from "../water/waterState";
+
 export type ActivityCategoryId =
   | "cardio"
   | "strength"
   | "mind"
   | "sports"
-  | "other";
+  | "outdoor";
 
 export type WorkoutIntensity = "light" | "moderate" | "vigorous";
 
 export type ActivityMotionKind =
   | "walking"
   | "running"
+  | "treadmill"
   | "cycling"
   | "swimming"
   | "hiking"
+  | "climbing"
   | "jump-rope"
   | "elliptical"
+  | "rowing"
+  | "stairs"
+  | "skating"
   | "dumbbell"
   | "squat"
   | "pushup"
   | "plank"
   | "lunge"
+  | "situp"
   | "barbell"
   | "resistance"
   | "jumping-jacks"
   | "yoga"
   | "pilates"
   | "stretching"
+  | "meditation"
   | "football"
   | "basketball"
   | "volleyball"
   | "tennis"
+  | "table-tennis"
   | "badminton"
+  | "boxing"
+  | "martial-arts"
   | "dancing"
   | "aerobics";
 
@@ -39,7 +52,7 @@ export interface ActivityDefinition {
   nameFa: string;
   category: ActivityCategoryId;
   motionKind: ActivityMotionKind;
-  /** Validated Compendium MET values sourced from NouraFlutterApp/assets/data/exercises.json */
+  /** Validated Compendium MET values grounded in NouraFlutterApp/assets/data/exercises.json */
   metByIntensity: Record<WorkoutIntensity, number>;
   supportsDistance?: boolean;
 }
@@ -59,10 +72,10 @@ export const ACTIVITY_CATEGORIES: {
   labelFa: string;
 }[] = [
   { id: "cardio", labelFa: "کاردیو و هوازی" },
-  { id: "strength", labelFa: "تمرین قدرتی" },
+  { id: "strength", labelFa: "قدرتی و بدنسازی" },
   { id: "mind", labelFa: "ذهن و بدن" },
-  { id: "sports", labelFa: "ورزش‌ها" },
-  { id: "other", labelFa: "سایر فعالیت‌ها" },
+  { id: "sports", labelFa: "ورزش‌های تیمی و رزمی" },
+  { id: "outdoor", labelFa: "طبیعت‌گردی و تفریحی" },
 ];
 
 export const INTENSITY_LABELS: Record<WorkoutIntensity, string> = {
@@ -71,12 +84,25 @@ export const INTENSITY_LABELS: Record<WorkoutIntensity, string> = {
   vigorous: "شدید",
 };
 
+export const POPULAR_ACTIVITY_IDS = [
+  "walking",
+  "running",
+  "bodybuilding",
+  "cycling",
+  "football",
+  "swimming",
+  "yoga",
+  "hiking",
+  "jump-rope",
+  "hiit",
+] as const;
+
 /**
- * Validated exercise catalog grounded in NouraFlutterApp/assets/data/exercises.json
- * (Compendium of Physical Activities MET values).
+ * Expanded, zero-duplicate exercise catalog grounded in
+ * `NouraFlutterApp/assets/data/exercises.json` (Compendium of Physical Activities METs).
  */
 export const ACTIVITY_CATALOG: ActivityDefinition[] = [
-  // Cardio
+  // ── 1. CARDIO (کاردیو و هوازی) ───────────────────────────────────────────
   {
     id: "walking",
     nameFa: "پیاده‌روی",
@@ -94,12 +120,35 @@ export const ACTIVITY_CATALOG: ActivityDefinition[] = [
     supportsDistance: true,
   },
   {
+    id: "treadmill",
+    nameFa: "دویدن روی تردمیل",
+    category: "cardio",
+    motionKind: "treadmill",
+    metByIntensity: { light: 6.5, moderate: 9.8, vigorous: 12.0 },
+    supportsDistance: true,
+  },
+  {
     id: "cycling",
     nameFa: "دوچرخه‌سواری",
     category: "cardio",
     motionKind: "cycling",
     metByIntensity: { light: 4.0, moderate: 6.8, vigorous: 10.0 },
     supportsDistance: true,
+  },
+  {
+    id: "stationary-bike",
+    nameFa: "دوچرخه ثابت",
+    category: "cardio",
+    motionKind: "cycling",
+    metByIntensity: { light: 4.8, moderate: 7.0, vigorous: 8.8 },
+    supportsDistance: true,
+  },
+  {
+    id: "spinning",
+    nameFa: "اسپینینگ",
+    category: "cardio",
+    motionKind: "cycling",
+    metByIntensity: { light: 6.8, moderate: 8.5, vigorous: 10.5 },
   },
   {
     id: "swimming",
@@ -110,11 +159,11 @@ export const ACTIVITY_CATALOG: ActivityDefinition[] = [
     supportsDistance: true,
   },
   {
-    id: "hiking",
-    nameFa: "کوهنوردی",
+    id: "crawl-swim",
+    nameFa: "شنا کرال",
     category: "cardio",
-    motionKind: "hiking",
-    metByIntensity: { light: 5.3, moderate: 6.3, vigorous: 7.8 },
+    motionKind: "swimming",
+    metByIntensity: { light: 7.0, moderate: 8.3, vigorous: 10.0 },
     supportsDistance: true,
   },
   {
@@ -129,10 +178,52 @@ export const ACTIVITY_CATALOG: ActivityDefinition[] = [
     nameFa: "الپتیکال",
     category: "cardio",
     motionKind: "elliptical",
-    metByIntensity: { light: 4.0, moderate: 5.0, vigorous: 6.5 },
+    metByIntensity: { light: 4.0, moderate: 5.0, vigorous: 6.8 },
+  },
+  {
+    id: "rowing-machine",
+    nameFa: "دستگاه پارویی (روئینگ)",
+    category: "cardio",
+    motionKind: "rowing",
+    metByIntensity: { light: 4.8, moderate: 7.0, vigorous: 8.5 },
+  },
+  {
+    id: "stair-climbing",
+    nameFa: "پله‌نوردی و بالا رفتن از پله",
+    category: "cardio",
+    motionKind: "stairs",
+    metByIntensity: { light: 6.0, moderate: 8.0, vigorous: 9.0 },
+  },
+  {
+    id: "aerobics-zumba",
+    nameFa: "ایروبیک و زومبا",
+    category: "cardio",
+    motionKind: "aerobics",
+    metByIntensity: { light: 4.8, moderate: 6.5, vigorous: 8.0 },
   },
 
-  // Strength Training (Exercise-Specific METs from NouraFlutterApp/assets/data/exercises.json)
+  // ── 2. STRENGTH (قدرتی و بدنسازی) ────────────────────────────────────────
+  {
+    id: "weight-training",
+    nameFa: "تمرین با دمبل و وزنه",
+    category: "strength",
+    motionKind: "dumbbell",
+    metByIntensity: { light: 3.5, moderate: 5.0, vigorous: 6.0 },
+  },
+  {
+    id: "bodybuilding",
+    nameFa: "بدنسازی با هالتر",
+    category: "strength",
+    motionKind: "barbell",
+    metByIntensity: { light: 3.5, moderate: 5.0, vigorous: 6.0 },
+  },
+  {
+    id: "weightlifting",
+    nameFa: "وزنه‌برداری قدرتی",
+    category: "strength",
+    motionKind: "barbell",
+    metByIntensity: { light: 4.5, moderate: 6.0, vigorous: 7.0 },
+  },
   {
     id: "squats",
     nameFa: "اسکات با وزن بدن",
@@ -146,13 +237,6 @@ export const ACTIVITY_CATALOG: ActivityDefinition[] = [
     category: "strength",
     motionKind: "pushup",
     metByIntensity: { light: 4.5, moderate: 6.5, vigorous: 8.0 },
-  },
-  {
-    id: "weight-training",
-    nameFa: "تمرین با دمبل و وزنه",
-    category: "strength",
-    motionKind: "dumbbell",
-    metByIntensity: { light: 3.5, moderate: 5.0, vigorous: 6.0 },
   },
   {
     id: "plank",
@@ -169,34 +253,62 @@ export const ACTIVITY_CATALOG: ActivityDefinition[] = [
     metByIntensity: { light: 3.5, moderate: 4.5, vigorous: 6.0 },
   },
   {
-    id: "bodybuilding",
-    nameFa: "بدنسازی با هالتر",
+    id: "situps",
+    nameFa: "دراز و نشست و شکم",
     category: "strength",
-    motionKind: "barbell",
-    metByIntensity: { light: 3.5, moderate: 5.0, vigorous: 6.0 },
+    motionKind: "situp",
+    metByIntensity: { light: 3.2, moderate: 4.3, vigorous: 5.5 },
   },
   {
     id: "resistance",
     nameFa: "تمرین مقاومتی با کش",
     category: "strength",
     motionKind: "resistance",
-    metByIntensity: { light: 3.5, moderate: 4.3, vigorous: 5.5 },
+    metByIntensity: { light: 3.0, moderate: 3.5, vigorous: 5.0 },
   },
   {
     id: "functional",
-    nameFa: "تمرین عملکردی / سرکیت",
+    nameFa: "تمرین دایره‌ای (سرکیت)",
     category: "strength",
     motionKind: "jumping-jacks",
     metByIntensity: { light: 5.0, moderate: 7.5, vigorous: 9.0 },
   },
+  {
+    id: "crossfit",
+    nameFa: "کراس‌فیت",
+    category: "strength",
+    motionKind: "barbell",
+    metByIntensity: { light: 6.0, moderate: 8.0, vigorous: 10.0 },
+  },
+  {
+    id: "hiit",
+    nameFa: "HIIT (تمرین شدید متناوب)",
+    category: "strength",
+    motionKind: "jumping-jacks",
+    metByIntensity: { light: 6.5, moderate: 9.0, vigorous: 11.0 },
+  },
+  {
+    id: "trx",
+    nameFa: "تمرین معلق TRX",
+    category: "strength",
+    motionKind: "resistance",
+    metByIntensity: { light: 4.0, moderate: 5.0, vigorous: 6.5 },
+  },
 
-  // Mind & Body
+  // ── 3. MIND & BODY (ذهن و بدن) ───────────────────────────────────────────
   {
     id: "yoga",
     nameFa: "یوگا",
     category: "mind",
     motionKind: "yoga",
-    metByIntensity: { light: 2.5, moderate: 3.0, vigorous: 4.0 },
+    metByIntensity: { light: 2.5, moderate: 3.0, vigorous: 3.8 },
+  },
+  {
+    id: "power-yoga",
+    nameFa: "یوگای قدرتی",
+    category: "mind",
+    motionKind: "yoga",
+    metByIntensity: { light: 3.2, moderate: 4.0, vigorous: 4.8 },
   },
   {
     id: "pilates",
@@ -207,19 +319,40 @@ export const ACTIVITY_CATALOG: ActivityDefinition[] = [
   },
   {
     id: "stretching",
-    nameFa: "کشش و گرم کردن",
+    nameFa: "کششی و گرم کردن",
     category: "mind",
     motionKind: "stretching",
     metByIntensity: { light: 2.0, moderate: 2.3, vigorous: 3.0 },
   },
+  {
+    id: "tai-chi",
+    nameFa: "تای‌چی",
+    category: "mind",
+    motionKind: "yoga",
+    metByIntensity: { light: 2.5, moderate: 3.0, vigorous: 3.8 },
+  },
+  {
+    id: "meditation",
+    nameFa: "مدیتیشن و تنفس آگاهانه",
+    category: "mind",
+    motionKind: "meditation",
+    metByIntensity: { light: 1.0, moderate: 1.3, vigorous: 1.8 },
+  },
 
-  // Sports
+  // ── 4. SPORTS & MARTIAL ARTS (ورزش‌های تیمی، راکتی و رزمی) ───────────────
   {
     id: "football",
     nameFa: "فوتبال",
     category: "sports",
     motionKind: "football",
-    metByIntensity: { light: 5.5, moderate: 7.0, vigorous: 8.0 },
+    metByIntensity: { light: 5.5, moderate: 7.0, vigorous: 9.0 },
+  },
+  {
+    id: "futsal",
+    nameFa: "فوتسال",
+    category: "sports",
+    motionKind: "football",
+    metByIntensity: { light: 6.0, moderate: 8.0, vigorous: 9.5 },
   },
   {
     id: "basketball",
@@ -236,11 +369,25 @@ export const ACTIVITY_CATALOG: ActivityDefinition[] = [
     metByIntensity: { light: 3.0, moderate: 4.0, vigorous: 6.0 },
   },
   {
+    id: "handball",
+    nameFa: "هندبال",
+    category: "sports",
+    motionKind: "basketball",
+    metByIntensity: { light: 6.0, moderate: 8.0, vigorous: 10.0 },
+  },
+  {
     id: "tennis",
     nameFa: "تنیس",
     category: "sports",
     motionKind: "tennis",
     metByIntensity: { light: 5.5, moderate: 7.3, vigorous: 8.5 },
+  },
+  {
+    id: "table-tennis",
+    nameFa: "تنیس روی میز (پینگ‌پنگ)",
+    category: "sports",
+    motionKind: "table-tennis",
+    metByIntensity: { light: 3.0, moderate: 4.0, vigorous: 5.5 },
   },
   {
     id: "badminton",
@@ -249,28 +396,96 @@ export const ACTIVITY_CATALOG: ActivityDefinition[] = [
     motionKind: "badminton",
     metByIntensity: { light: 4.5, moderate: 5.5, vigorous: 7.0 },
   },
+  {
+    id: "squash",
+    nameFa: "اسکواش",
+    category: "sports",
+    motionKind: "tennis",
+    metByIntensity: { light: 6.0, moderate: 7.3, vigorous: 10.0 },
+  },
+  {
+    id: "boxing",
+    nameFa: "بوکس (کیسه و تمرین رینگ)",
+    category: "sports",
+    motionKind: "boxing",
+    metByIntensity: { light: 5.5, moderate: 7.8, vigorous: 12.8 },
+  },
+  {
+    id: "kickboxing",
+    nameFa: "کیک‌بوکسینگ",
+    category: "sports",
+    motionKind: "martial-arts",
+    metByIntensity: { light: 7.0, moderate: 10.0, vigorous: 12.0 },
+  },
+  {
+    id: "martial-arts",
+    nameFa: "هنرهای رزمی (کاراته / تکواندو / جودو)",
+    category: "sports",
+    motionKind: "martial-arts",
+    metByIntensity: { light: 6.5, moderate: 10.0, vigorous: 11.5 },
+  },
 
-  // Other Activities
+  // ── 5. OUTDOOR & RECREATIONAL (طبیعت‌گردی و تفریحی) ──────────────────────
+  {
+    id: "hiking",
+    nameFa: "کوهنوردی",
+    category: "outdoor",
+    motionKind: "hiking",
+    metByIntensity: { light: 5.3, moderate: 6.3, vigorous: 7.8 },
+    supportsDistance: true,
+  },
+  {
+    id: "uphill-walk",
+    nameFa: "پیاده‌روی در سربالایی",
+    category: "outdoor",
+    motionKind: "hiking",
+    metByIntensity: { light: 4.8, moderate: 6.0, vigorous: 7.3 },
+    supportsDistance: true,
+  },
+  {
+    id: "mountain-biking",
+    nameFa: "دوچرخه‌سواری کوهستان",
+    category: "outdoor",
+    motionKind: "cycling",
+    metByIntensity: { light: 6.0, moderate: 8.5, vigorous: 10.5 },
+    supportsDistance: true,
+  },
+  {
+    id: "climbing",
+    nameFa: "صخره‌نوردی و سنگ‌نوردی",
+    category: "outdoor",
+    motionKind: "climbing",
+    metByIntensity: { light: 5.8, moderate: 7.5, vigorous: 9.5 },
+  },
+  {
+    id: "skating",
+    nameFa: "اسکیت",
+    category: "outdoor",
+    motionKind: "skating",
+    metByIntensity: { light: 5.0, moderate: 7.0, vigorous: 9.0 },
+    supportsDistance: true,
+  },
+  {
+    id: "skiing",
+    nameFa: "اسکی",
+    category: "outdoor",
+    motionKind: "skating",
+    metByIntensity: { light: 5.3, moderate: 7.0, vigorous: 9.0 },
+    supportsDistance: true,
+  },
   {
     id: "dancing",
     nameFa: "رقص",
-    category: "other",
+    category: "outdoor",
     motionKind: "dancing",
     metByIntensity: { light: 3.8, moderate: 5.0, vigorous: 6.5 },
   },
   {
     id: "home-workout",
     nameFa: "تمرین خانگی / پروانه",
-    category: "other",
+    category: "outdoor",
     motionKind: "jumping-jacks",
     metByIntensity: { light: 3.8, moderate: 5.0, vigorous: 8.0 },
-  },
-  {
-    id: "general-exercise",
-    nameFa: "ورزش عمومی / ایروبیک",
-    category: "other",
-    motionKind: "aerobics",
-    metByIntensity: { light: 4.5, moderate: 6.5, vigorous: 8.0 },
   },
 ];
 
@@ -282,6 +497,8 @@ export interface WorkoutRecord {
   motionKind: ActivityMotionKind;
   /** 0 = شنبه .. 6 = جمعه */
   dayIndex: number;
+  /** Local YYYY-MM-DD when recorded or mapped to active Persian week */
+  dateKey?: string;
   startTime: string;
   durationMin: number;
   intensity: WorkoutIntensity;
@@ -291,7 +508,37 @@ export interface WorkoutRecord {
   deviceActiveKcal?: number;
   distanceKm?: number;
   heartRateBpm?: number;
+  notes?: string;
   source: "manual" | "health-connect-sample";
+}
+
+export function normalizeFaQuery(s: string): string {
+  return s
+    .replaceAll("ي", "ی")
+    .replaceAll("ك", "ک")
+    .replace(/[\u200B-\u200D\uFEFF]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+/**
+ * Maps Persian weekday indices (0 = شنبه .. 6 = جمعه) to real local YYYY-MM-DD keys
+ * for the current Persian week ending Friday.
+ */
+export function getCurrentWeekDayKeys(baseDate = new Date()): string[] {
+  const todayIdx = getPersianWeekdayIndex(baseDate);
+  const sat = new Date(baseDate);
+  sat.setHours(12, 0, 0, 0);
+  sat.setDate(baseDate.getDate() - todayIdx);
+
+  const keys: string[] = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(sat);
+    d.setDate(sat.getDate() + i);
+    keys.push(getLocalDayKey(d));
+  }
+  return keys;
 }
 
 /**
@@ -327,12 +574,7 @@ export function isDuplicateWorkout(
   );
 }
 
-/**
- * Clearly labeled illustrative preview workouts (70 kg reference body weight).
- * Active today = چهارشنبه (dayIndex 4). Days with no workouts (یکشنبه، سه‌شنبه، جمعه)
- * demonstrate calm inactive-day states without errors.
- */
-export const DEFAULT_TODAY_INDEX = 4; // چهارشنبه
+export const DEFAULT_TODAY_INDEX = 4; // چهارشنبه (fallback SSR)
 export const DEFAULT_WEIGHT_KG = 70;
 
 export const INITIAL_SAMPLE_WORKOUTS: WorkoutRecord[] = [
@@ -342,13 +584,14 @@ export const INITIAL_SAMPLE_WORKOUTS: WorkoutRecord[] = [
     nameFa: "پیاده‌روی",
     category: "cardio",
     motionKind: "walking",
-    dayIndex: 0, // شنبه
+    dayIndex: 0,
     startTime: "07:30",
     durationMin: 40,
     intensity: "vigorous",
     met: 4.3,
     estimatedKcal: calculateMetKcal(4.3, 70, 40),
     distanceKm: 3.4,
+    notes: "پیاده‌روی صبحگاهی با ریتم تند (نمونه)",
     source: "health-connect-sample",
     deviceActiveKcal: 205,
   },
@@ -358,12 +601,13 @@ export const INITIAL_SAMPLE_WORKOUTS: WorkoutRecord[] = [
     nameFa: "بدنسازی با هالتر",
     category: "strength",
     motionKind: "barbell",
-    dayIndex: 2, // دوشنبه
+    dayIndex: 2,
     startTime: "18:15",
     durationMin: 45,
     intensity: "moderate",
     met: 5.0,
     estimatedKcal: calculateMetKcal(5.0, 70, 45),
+    notes: "تمرین بالاتنه و اسکات پایه (نمونه)",
     source: "manual",
   },
   {
@@ -372,7 +616,7 @@ export const INITIAL_SAMPLE_WORKOUTS: WorkoutRecord[] = [
     nameFa: "دوچرخه‌سواری",
     category: "cardio",
     motionKind: "cycling",
-    dayIndex: 4, // چهارشنبه (امروز نمونه)
+    dayIndex: 4,
     startTime: "08:00",
     durationMin: 35,
     intensity: "moderate",
@@ -387,7 +631,7 @@ export const INITIAL_SAMPLE_WORKOUTS: WorkoutRecord[] = [
     nameFa: "یوگا",
     category: "mind",
     motionKind: "yoga",
-    dayIndex: 4, // چهارشنبه (امروز نمونه)
+    dayIndex: 4,
     startTime: "19:30",
     durationMin: 25,
     intensity: "moderate",
@@ -401,7 +645,7 @@ export const INITIAL_SAMPLE_WORKOUTS: WorkoutRecord[] = [
     nameFa: "شنا",
     category: "cardio",
     motionKind: "swimming",
-    dayIndex: 5, // پنجشنبه
+    dayIndex: 5,
     startTime: "17:00",
     durationMin: 30,
     intensity: "moderate",
