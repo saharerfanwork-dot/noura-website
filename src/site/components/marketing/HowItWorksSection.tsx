@@ -63,8 +63,61 @@ export const HowItWorksSection: React.FC<HowItWorksSectionProps> = ({
               key={step.num}
               className="relative flex flex-col rounded-[1.6rem] border border-[#1D1A18]/8 bg-[#FFF4E9]/55 p-6"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FE8B03] text-base font-black text-white">
-                {step.num}
+              <span className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FE8B03] text-base font-black text-white">
+                <svg
+                  className="noura-step-orbit-svg pointer-events-none absolute -inset-[4px] h-[48px] w-[48px] overflow-visible"
+                  viewBox="0 0 48 48"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  {/* Subtle ambient circular path */}
+                  <circle
+                    cx="24"
+                    cy="24"
+                    r="21.5"
+                    stroke="#FE8B03"
+                    strokeOpacity="0.22"
+                    strokeWidth="1.25"
+                  />
+                  {/* Continuously orbiting orange light trail & bright spark */}
+                  <g className="noura-step-orbit">
+                    <circle
+                      cx="24"
+                      cy="24"
+                      r="21.5"
+                      pathLength="100"
+                      stroke="#FE8B03"
+                      strokeOpacity="0.7"
+                      strokeWidth="3.5"
+                      strokeDasharray="24 76"
+                      strokeLinecap="round"
+                      className="noura-step-orbit-glow"
+                    />
+                    <circle
+                      cx="24"
+                      cy="24"
+                      r="21.5"
+                      pathLength="100"
+                      stroke="#FFD280"
+                      strokeWidth="2.1"
+                      strokeDasharray="9 91"
+                      strokeDashoffset="-15"
+                      strokeLinecap="round"
+                    />
+                    <circle
+                      cx="24"
+                      cy="24"
+                      r="21.5"
+                      pathLength="100"
+                      stroke="#FFF6E0"
+                      strokeWidth="1.6"
+                      strokeDasharray="3 97"
+                      strokeDashoffset="-21"
+                      strokeLinecap="round"
+                    />
+                  </g>
+                </svg>
+                <span className="relative z-10">{step.num}</span>
               </span>
               <h3 className="mt-4 text-base font-black text-[#1D1A18]">
                 {step.title}

@@ -1,22 +1,28 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import {
   ArrowLeft,
-  BookMarked,
-  Calendar,
-  Check,
+  ChevronDown,
+  ChevronUp,
   Clock,
-  ExternalLink,
   FlaskConical,
   Search,
   X,
 } from "lucide-react";
 import {
-  SCIENTIFIC_ARTICLES,
-  ScientificArticle,
-} from "../../../data/scientificArticles";
+  BLOG_ARTICLE_SUMMARIES,
+  BlogArticleSummary,
+} from "../../../data/blog/summaries";
+import {
+  BLOG_CATEGORIES,
+  BlogCategoryId,
+  getBlogCategory,
+} from "../../../data/blog/types";
 import { assetPath } from "../../../lib/assetPath";
+
+const PAGE_SIZE = 6;
 
 function normalizeFa(text: string): string {
   return text
@@ -28,54 +34,126 @@ function normalizeFa(text: string): string {
     .trim();
 }
 
+function toFa(n: number | string): string {
+  return String(n).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+}
+
 /**
- * Compact, horizontal Scientific Articles section («مقالات علمی»), visually aligned
- * with «دانستنی‌های کوتاه». Includes live Persian keyword search, clear button,
- * empty state, and verified PubMed reader modal.
+ * Interleave articles round-robin across all 6 categories (prioritizing featured
+ * and pillar articles first) so the initial 6-card homepage view showcases one
+ * standout article from every category with distinct editorial visuals.
+ */
+function buildBalancedList(items: BlogArticleSummary[]): BlogArticleSummary[] {
+  const groups = BLOG_CATEGORIES.map((cat) =>
+    items
+      .filter((a) => a.category === cat.id)
+      .sort(
+        (a, b) =>
+          Number(b.featured) - Number(a.featured) ||
+          Number(b.articleType === "pillar") -
+            Number(a.articleType === "pillar") ||
+          Number(b.popular) - Number(a.popular)
+      )
+  );
+  const out: BlogArticleSummary[] = [];
+  const maxLen = Math.max(0, ...groups.map((g) => g.length));
+  for (let i = 0; i < maxLen; i++) {
+    for (const g of groups) {
+      if (i < g.length) out.push(g[i]);
+    }
+  }
+  return out;
+}
+
+const ORDERED_SUMMARIES = buildBalancedList(BLOG_ARTICLE_SUMMARIES);
+
+/**
+ * Integrated «وبلاگ نورا» section directly on the Nora homepage (#blog).
+ * Houses all 18 SEO-ready, PubMed-verified articles across 6 categories with
+ * live Persian search, category filtering, and progressive «مشاهده مقالات بیشتر».
+ * Each card links to its standalone indexable /site/blog/[slug]/ article page.
  */
 export const ScientificArticlesSection: React.FC = () => {
-  const [selected, setSelected] = useState<ScientificArticle | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<
+    BlogCategoryId | "all"
+  >("all");
   const [query, setQuery] = useState("");
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: ORDERED_SUMMARIES.length };
+    for (const article of ORDERED_SUMMARIES) {
+      counts[article.category] = (counts[article.category] ?? 0) + 1;
+    }
+    return counts;
+  }, []);
 
   const filtered = useMemo(() => {
     const q = normalizeFa(query);
-    if (!q) return SCIENTIFIC_ARTICLES;
-    return SCIENTIFIC_ARTICLES.filter((article) => {
+    return ORDERED_SUMMARIES.filter((article) => {
+      if (selectedCategory !== "all" && article.category !== selectedCategory) {
+        return false;
+      }
+      if (!q) return true;
+      const cat = getBlogCategory(article.category);
       const haystack = normalizeFa(
         [
           article.title,
-          article.summary,
-          article.category,
-          article.primarySourceLabel,
+          article.excerpt,
+          article.primaryKeyword,
           article.keywords.join(" "),
-          article.sections.map((s) => `${s.heading} ${s.body}`).join(" "),
+          article.quickAnswer,
+          cat.nameFa,
+          article.articleTypeLabelFa,
         ].join(" ")
       );
       return haystack.includes(q);
     });
-  }, [query]);
+  }, [selectedCategory, query]);
+
+  const displayed = useMemo(
+    () => filtered.slice(0, visibleCount),
+    [filtered, visibleCount]
+  );
+
+  const remaining = Math.max(0, filtered.length - displayed.length);
+
+  const handleCategoryChange = (cat: BlogCategoryId | "all") => {
+    setSelectedCategory(cat);
+    setVisibleCount(PAGE_SIZE);
+  };
+
+  const handleQueryChange = (val: string) => {
+    setQuery(val);
+    setVisibleCount(PAGE_SIZE);
+  };
 
   return (
     <section
-      id="scientific-articles"
-      className="border-t border-[#1D1A18]/8 bg-[#FFF4E9] py-20 sm:py-24"
+      id="blog"
+      className="scroll-mt-20 border-t border-[#1D1A18]/8 bg-[#FFF4E9] py-20 sm:py-24"
     >
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+        {/* Heading & Intro */}
         <div className="mx-auto max-w-2xl text-center">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1 text-xs font-extrabold text-[#0D424D] shadow-sm">
             <FlaskConical className="h-3.5 w-3.5 text-[#FE8B03]" />
-            <span>پژوهش‌محور و مستند</span>
+            <span>
+              {toFa(ORDERED_SUMMARIES.length)} مقاله‌ی علمی · مستند به PubMed و WHO
+            </span>
           </div>
-          <h2 className="mt-3 text-[clamp(1.75rem,3.5vw,2.6rem)] font-black leading-tight text-[#1D1A18]">
-            مقالات علمی
+          <h2 className="mt-3 text-[clamp(1.85rem,3.6vw,2.7rem)] font-black leading-tight text-[#1D1A18]">
+            وبلاگ نورا
           </h2>
           <p className="mt-2.5 text-sm leading-7 text-[#1D1A18]/68">
-            مقالات کوتاه مستند بر پایه‌ی پژوهش‌های معتبر PubMed، WHO و نشریات
-            پزشکی داوری‌شده با لینک منبع اصلی.
+            راهنماهای علمی، کاربردی و فارسی در ۶ حوزه‌ی سلامت — از کاهش وزن اصولی،
+            تغذیه و فستینگ تا خواب، چرخه‌ی قاعدگی، ورزش و آبرسانی با لینک منبع اصلی.
           </p>
+        </div>
 
-          {/* Compact RTL Scientific Article Search Bar */}
-          <div className="relative mx-auto mt-6 max-w-md">
+        {/* Search & 6 Category Filters */}
+        <div className="mt-8 flex flex-col gap-4">
+          <div className="relative mx-auto w-full max-w-lg">
             <Search
               aria-hidden="true"
               className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#1D1A18]/45"
@@ -84,15 +162,15 @@ export const ScientificArticlesSection: React.FC = () => {
               type="search"
               dir="rtl"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="جستجو در مقالات علمی..."
-              aria-label="جستجو در مقالات علمی"
+              onChange={(e) => handleQueryChange(e.target.value)}
+              placeholder="جستجو در وبلاگ نورا (مثلاً: استپ وزنی، فستینگ، خواب، PMS)..."
+              aria-label="جستجو در مقالات وبلاگ نورا"
               className="w-full rounded-full border border-[#1D1A18]/12 bg-white py-2.5 pl-10 pr-11 text-sm font-medium text-[#1D1A18] placeholder-[#1D1A18]/45 shadow-sm transition focus:border-[#FE8B03] focus:outline-none focus:ring-2 focus:ring-[#FE8B03]/20"
             />
             {query.trim().length > 0 && (
               <button
                 type="button"
-                onClick={() => setQuery("")}
+                onClick={() => handleQueryChange("")}
                 aria-label="پاک کردن جستجو"
                 className="absolute left-3 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-[#FFF4E9] text-[#1D1A18]/65 transition hover:bg-[#FE8B03] hover:text-white"
               >
@@ -100,191 +178,191 @@ export const ScientificArticlesSection: React.FC = () => {
               </button>
             )}
           </div>
+
+          <div
+            className="flex flex-wrap items-center justify-center gap-2"
+            role="tablist"
+            aria-label="فیلتر دسته‌بندی مقالات وبلاگ نورا"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={selectedCategory === "all"}
+              onClick={() => handleCategoryChange("all")}
+              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold transition ${
+                selectedCategory === "all"
+                  ? "bg-[#0D424D] text-white shadow-sm"
+                  : "border border-[#1D1A18]/10 bg-white text-[#1D1A18]/78 hover:border-[#FE8B03] hover:text-[#1D1A18]"
+              }`}
+            >
+              <span>همه</span>
+              <span
+                className={`rounded-full px-1.5 py-0.5 text-[10.5px] font-bold ${
+                  selectedCategory === "all"
+                    ? "bg-white/20 text-white"
+                    : "bg-[#FFF4E9] text-[#1D1A18]/58"
+                }`}
+              >
+                {toFa(categoryCounts.all ?? 0)}
+              </span>
+            </button>
+
+            {BLOG_CATEGORIES.map((cat) => {
+              const active = selectedCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => handleCategoryChange(cat.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold transition ${
+                    active
+                      ? "bg-[#0D424D] text-white shadow-sm"
+                      : "border border-[#1D1A18]/10 bg-white text-[#1D1A18]/78 hover:border-[#FE8B03] hover:text-[#1D1A18]"
+                  }`}
+                >
+                  <span>{cat.shortNameFa}</span>
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[10.5px] font-bold ${
+                      active
+                        ? "bg-white/20 text-white"
+                        : "bg-[#FFF4E9] text-[#1D1A18]/58"
+                    }`}
+                  >
+                    {toFa(categoryCounts[cat.id] ?? 0)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Compact Horizontal Cards: 4-across on Desktop, Horizontal Carousel on Tablet/Mobile */}
+        {/* Status Count */}
+        <div className="mt-5 text-center text-xs font-bold text-[#1D1A18]/55">
+          {filtered.length === 0
+            ? "مقاله‌ای مطابق با جستجوی شما پیدا نشد"
+            : `نمایش ${toFa(displayed.length)} از ${toFa(filtered.length)} مقاله‌ی علمی`}
+        </div>
+
+        {/* Compact Editorial Grid (3×2 initially) */}
         {filtered.length === 0 ? (
-          <div className="mx-auto mt-10 max-w-md rounded-2xl border border-[#1D1A18]/8 bg-white px-6 py-10 text-center shadow-sm">
+          <div className="mx-auto mt-8 max-w-md rounded-2xl border border-[#1D1A18]/8 bg-white px-6 py-10 text-center shadow-sm">
             <p className="text-sm font-bold text-[#1D1A18]/75">
               مقاله‌ای با این کلیدواژه پیدا نشد.
             </p>
             <button
               type="button"
-              onClick={() => setQuery("")}
-              className="mt-4 rounded-full bg-[#FFF4E9] px-5 py-2 text-xs font-extrabold text-[#0D424D] transition hover:bg-[#FE8B03] hover:text-white"
+              onClick={() => {
+                setQuery("");
+                setSelectedCategory("all");
+                setVisibleCount(PAGE_SIZE);
+              }}
+              className="mt-4 rounded-full bg-[#0D424D] px-5 py-2 text-xs font-extrabold text-white transition hover:bg-[#FE8B03]"
             >
               نمایش همه‌ی مقالات
             </button>
           </div>
         ) : (
-          <div className="mt-10 flex gap-4 overflow-x-auto pb-3 snap-x snap-mandatory lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:pb-0">
-            {filtered.map((article) => (
-              <article
-                key={article.id}
-                className="group flex w-[275px] shrink-0 snap-start flex-col overflow-hidden rounded-[1.5rem] border border-[#1D1A18]/8 bg-white shadow-[0_12px_32px_-24px_rgba(29,26,24,0.2)] transition hover:-translate-y-1 hover:shadow-lg sm:w-[295px] lg:w-auto"
-              >
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#FFF4E9]">
-                  <img
-                    src={assetPath(article.coverImage)}
-                    alt={article.coverAlt}
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                  />
-                  <span className="absolute right-3 top-3 rounded-full bg-white/95 px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#0D424D] shadow-sm">
-                    {article.category}
-                  </span>
-                </div>
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {displayed.map((article) => {
+              const cat = getBlogCategory(article.category);
+              return (
+                <article
+                  key={article.slug}
+                  className="group flex h-full flex-col overflow-hidden rounded-[1.6rem] border border-[#1D1A18]/8 bg-white shadow-[0_14px_34px_-26px_rgba(29,26,24,0.22)] transition hover:-translate-y-1 hover:shadow-lg"
+                >
+                  <Link
+                    href={`/site/blog/${article.slug}/`}
+                    className="relative aspect-[16/10] w-full overflow-hidden bg-[#FFF4E9]"
+                  >
+                    <img
+                      src={assetPath(article.coverImage)}
+                      alt={article.coverAlt}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                    <span className="absolute right-3 top-3 rounded-full bg-white/95 px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#0D424D] shadow-sm">
+                      {article.articleTypeLabelFa}
+                    </span>
+                  </Link>
 
-                <div className="flex flex-1 flex-col p-4 sm:p-5">
-                  <div className="flex flex-wrap items-center gap-3 text-[11px] font-bold text-[#1D1A18]/52">
-                    <span className="inline-flex items-center gap-1">
-                      <Calendar className="h-3 w-3 text-[#FE8B03]" />
+                  <div className="flex flex-1 flex-col p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-[#1D1A18]/52">
+                      <Link
+                        href={`/site/blog/category/${article.category}/`}
+                        className="rounded-full bg-[#FFF4E9] px-2.5 py-0.5 text-[#0D424D] transition hover:text-[#FE8B03]"
+                      >
+                        {cat.shortNameFa}
+                      </Link>
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="h-3 w-3 text-[#0D424D]" />
+                        <span>{article.readingTimeFa}</span>
+                      </span>
+                    </div>
+
+                    <h3 className="mt-3 text-base font-black leading-snug text-[#1D1A18]">
+                      <Link
+                        href={`/site/blog/${article.slug}/`}
+                        className="transition group-hover:text-[#0D424D]"
+                      >
+                        {article.title}
+                      </Link>
+                    </h3>
+                    <p className="mt-2 line-clamp-2 text-xs leading-6 text-[#1D1A18]/68">
+                      {article.excerpt}
+                    </p>
+
+                    <div className="mt-auto flex items-center justify-between border-t border-[#1D1A18]/6 pt-4 text-[11px] font-bold text-[#1D1A18]/50">
                       <span>{article.publishedJalali}</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3 w-3 text-[#0D424D]" />
-                      <span>{article.readingTimeFa}</span>
-                    </span>
+                      <Link
+                        href={`/site/blog/${article.slug}/`}
+                        className="inline-flex items-center gap-1 text-xs font-extrabold text-[#FE8B03] transition hover:text-[#0D424D]"
+                      >
+                        <span>مطالعه مقاله</span>
+                        <ArrowLeft className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
                   </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
 
-                  <h3 className="mt-2 line-clamp-2 text-[15px] font-black leading-snug text-[#1D1A18]">
-                    {article.title}
-                  </h3>
-                  <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-[#1D1A18]/66">
-                    {article.summary}
-                  </p>
-
-                  <div className="mt-auto pt-4">
-                    <button
-                      type="button"
-                      onClick={() => setSelected(article)}
-                      className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#FE8B03] transition hover:text-[#0D424D]"
-                    >
-                      <span>مطالعه مقاله</span>
-                      <ArrowLeft className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
-              </article>
-            ))}
+        {/* Load More / Show Less Pagination */}
+        {filtered.length > PAGE_SIZE && (
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+            {remaining > 0 && (
+              <button
+                type="button"
+                onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+                className="inline-flex items-center gap-2 rounded-full bg-[#0D424D] px-7 py-3 text-xs font-black text-white shadow-sm transition hover:bg-[#FE8B03]"
+              >
+                <span>
+                  مشاهده مقالات بیشتر ({toFa(Math.min(PAGE_SIZE, remaining))}+)
+                </span>
+                <ChevronDown className="h-4 w-4" />
+              </button>
+            )}
+            {visibleCount > PAGE_SIZE && (
+              <button
+                type="button"
+                onClick={() => {
+                  setVisibleCount(PAGE_SIZE);
+                  document
+                    .getElementById("blog")
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#1D1A18]/12 bg-white px-5 py-3 text-xs font-extrabold text-[#1D1A18]/75 transition hover:border-[#0D424D] hover:text-[#0D424D]"
+              >
+                <span>نمایش کمتر</span>
+                <ChevronUp className="h-4 w-4" />
+              </button>
+            )}
           </div>
         )}
       </div>
-
-      {/* Full Scientific Article Reader Modal */}
-      {selected && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="sci-article-title"
-          onClick={() => setSelected(null)}
-        >
-          <div
-            className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[2rem] bg-[#FFF4E9] p-6 shadow-2xl sm:p-8"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setSelected(null)}
-              aria-label="بستن مقاله علمی"
-              className="absolute left-5 top-5 flex h-10 w-10 items-center justify-center rounded-full border border-[#1D1A18]/10 bg-white text-[#1D1A18] transition hover:border-[#FE8B03]"
-            >
-              <X className="h-4 w-4" />
-            </button>
-
-            <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
-              <span className="rounded-full bg-[#0D424D] px-3 py-1 text-white">
-                {selected.category}
-              </span>
-              <span className="rounded-full bg-white px-3 py-1 text-[#1D1A18]/70">
-                {selected.publishedJalali}
-              </span>
-              <span className="rounded-full bg-white px-3 py-1 text-[#1D1A18]/70">
-                {selected.readingTimeFa}
-              </span>
-            </div>
-
-            <h3
-              id="sci-article-title"
-              className="mt-4 text-2xl font-black leading-snug text-[#1D1A18]"
-            >
-              {selected.title}
-            </h3>
-
-            <div className="mt-5 overflow-hidden rounded-2xl border border-[#1D1A18]/8 bg-white">
-              <img
-                src={assetPath(selected.coverImage)}
-                alt={selected.coverAlt}
-                className="aspect-[16/8] w-full object-cover"
-              />
-            </div>
-
-            <div className="mt-6 space-y-4">
-              {selected.sections.map((sec) => (
-                <div
-                  key={sec.heading}
-                  className="rounded-2xl border border-[#1D1A18]/8 bg-white p-5"
-                >
-                  <h4 className="text-sm font-black text-[#0D424D]">
-                    {sec.heading}
-                  </h4>
-                  <p className="mt-2 text-sm leading-7 text-[#1D1A18]/78">
-                    {sec.body}
-                  </p>
-                </div>
-              ))}
-
-              <div className="rounded-2xl border border-[#1D1A18]/8 bg-white p-5">
-                <h4 className="text-sm font-black text-[#1D1A18]">
-                  یافته‌های کلیدی
-                </h4>
-                <ul className="mt-3 space-y-2 text-sm leading-6 text-[#1D1A18]/80">
-                  {selected.keyFindings.map((finding) => (
-                    <li key={finding} className="flex items-start gap-2.5">
-                      <Check className="mt-1 h-4 w-4 shrink-0 text-[#FE8B03]" />
-                      <span>{finding}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="rounded-2xl border border-[#0D424D]/15 bg-[#0D424D]/5 p-4 text-xs leading-6 text-[#0D424D]">
-                <strong>تذکر علمی:</strong> {selected.disclaimer}
-              </div>
-
-              <div className="rounded-2xl border border-[#1D1A18]/10 bg-white p-5">
-                <div className="flex items-center gap-2 text-xs font-black text-[#1D1A18]">
-                  <BookMarked className="h-4 w-4 text-[#FE8B03]" />
-                  <span>منابع علمی قابل استناد</span>
-                </div>
-                <ul className="mt-3 space-y-3">
-                  {selected.references.map((ref) => (
-                    <li key={ref.url} className="text-xs leading-5" dir="ltr">
-                      <div className="font-semibold text-[#1D1A18]/85">
-                        {ref.label}
-                      </div>
-                      <div className="mt-0.5 text-[#1D1A18]/55">
-                        {ref.journal}
-                        {ref.pmid ? ` · PMID: ${ref.pmid}` : ""}
-                        {ref.doi ? ` · DOI: ${ref.doi}` : ""}
-                      </div>
-                      <a
-                        href={ref.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-1.5 inline-flex items-center gap-1 font-bold text-[#0D424D] underline underline-offset-4 hover:text-[#FE8B03]"
-                      >
-                        <span>مشاهده‌ی منبع اصلی در PubMed</span>
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 };

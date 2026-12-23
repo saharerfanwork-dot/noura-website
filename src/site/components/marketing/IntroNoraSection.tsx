@@ -10,8 +10,10 @@ interface IntroNoraSectionProps {
 }
 
 /**
- * Section A: Calm introduction explaining what Nora is — one unified mobile
- * app for everyday health, showcased with a real screenshot from the Android app.
+ * Section A («تمام ابعاد سلامت»):
+ * Showcases a single continuous, native-portrait (9:20) real-app overview video
+ * recorded directly from the installed Nora app (com.behlife.noura.demo):
+ *   Home (خانه) → Statistics (آمار) → Plus (+) menu → Discover (کشف)
  */
 export const IntroNoraSection: React.FC<IntroNoraSectionProps> = ({
   onNavigate,
@@ -81,19 +83,27 @@ export const IntroNoraSection: React.FC<IntroNoraSectionProps> = ({
           </div>
         </div>
 
-        <div className="flex justify-center lg:col-span-5">
+        <div className="flex flex-col items-center lg:col-span-5">
           <div className="relative">
             <div
               aria-hidden="true"
-              className="absolute -inset-6 rounded-[3rem] bg-[#FFF4E9]"
+              className="absolute -inset-6 rounded-[3.2rem] bg-[#FFF4E9]"
             />
+
             <PhoneMockupFrame
               src="/images/nora-app/home-dashboard.png"
-              alt="صفحه‌ی اصلی اپلیکیشن موبایل نورا با حلقه‌ی کالری و خلاصه‌ی روزانه"
+              videoSrc="/videos/nora-app/nora-overview.mp4"
+              posterSrc="/images/nora-app/home-dashboard.png"
+              loopVideo
+              alt="مرور واقعی چهار بخش اصلی اپلیکیشن نورا: خانه، آمار، منوی سریع + و کشف"
               size="lg"
               className="relative"
             />
           </div>
+
+          <p className="relative z-10 mt-5 text-center text-[11.5px] font-bold text-[#1D1A18]/52">
+            خانه ← آمار ← منوی + ← کشف
+          </p>
         </div>
       </div>
     </section>

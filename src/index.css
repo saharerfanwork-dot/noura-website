@@ -797,6 +797,7 @@ body {
   .noura-climb-step,
   .noura-meditate-breathe,
   .noura-sleep-glow,
+  .noura-step-orbit,
   .noura-tab-panel-enter {
     animation: none !important;
     transform: none !important;
@@ -1414,4 +1415,18 @@ body {
 }
 .noura-sleep-glow {
   animation: nouraSleepGlow 4.5s ease-in-out infinite;
+}
+
+/* ── How Nora Works: Animated Orange Light-Trail Around Step Badges (1–5) ─── */
+@keyframes nouraStepOrbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.noura-step-orbit {
+  transform-origin: 24px 24px;
+  animation: nouraStepOrbit 3.1s linear infinite;
+  will-change: transform;
+}
+.noura-step-orbit-glow {
+  filter: drop-shadow(0 0 3px rgba(254, 139, 3, 0.72));
 }

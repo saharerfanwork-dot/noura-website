@@ -77,7 +77,16 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenDownload }) =>
                     onClick={() => scrollSection("blog")}
                     className="hover:text-[#FE8B03]"
                   >
-                    مجله و آموزش
+                    وبلاگ نورا
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => scrollSection("short-facts")}
+                    className="hover:text-[#FE8B03]"
+                  >
+                    دانستنی‌های کوتاه
                   </button>
                 </li>
               </ul>

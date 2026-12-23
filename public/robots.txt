@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# Do not index internal wireframe studio or temporary test routes
+Disallow: /site/?*
+
+Sitemap: https://saharerfanwork-dot.github.io/noura-website/sitemap.xml
